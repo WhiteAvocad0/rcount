@@ -1,0 +1,12 @@
+# Sample photos stay local (licences vary; see research/SOURCES.md). Never commit photos.
+samples/
+research/samples.json
+research/ctmd_ranges.json
+research/fetch_log.tsv
+research/ctmd_log.tsv
+*.ctmd
+
+node_modules/
+.DS_Store
+__pycache__/
+*.pyc

@@ -1,0 +1,13 @@
+{
+  "name": "rcount",
+  "version": "1.0.0",
+  "description": "Reads the total shutter count Canon cameras write into CR3 and JPEG maker notes. The parser behind rcount.app.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": "./parser/index.js",
+  "scripts": {
+    "test": "node tests/synthetic_jpeg.mjs && node tests/fuzz_parser.mjs && node tests/run_parser.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

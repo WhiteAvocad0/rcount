@@ -1,0 +1,1643 @@
+{
+ "source": "ExifTool 13.64 lib/Image/ExifTool/Canon.pm v5.09 (git 3d7a0538)",
+ "source_url": "https://github.com/exiftool/exiftool/blob/13.64/lib/Image/ExifTool/Canon.pm",
+ "notes": [
+  "Offsets are byte offsets into the value of the named MakerNotes tag; integers use the TIFF byte order (little-endian on EOS).",
+  "No value is encrypted or obfuscated.",
+  "FileInfo index 23 (int16s at byte 46) is ShutterMode: 0 mechanical, 1 EFCS, 2 electronic.",
+  "source_line is the line in the Canon.pm of the tagged source."
+ ],
+ "cr3_path": {
+  "static": [
+   "moov",
+   "uuid 85c0b687-820f-11e0-8111-f4ce462b6a48",
+   "CMT1 (IFD0: Model)",
+   "CMT3 (MakerNotes: firmware 0x0007, model ID 0x0010; no CameraInfo)"
+  ],
+  "camera_info": [
+   "moov",
+   "trak with stsd entry 'CTMD'",
+   "stsz + co64 -> one sample in mdat",
+   "CTMD record type 7/8/9",
+   "block tag 0x927c",
+   "TIFF header + MakerNotes IFD",
+   "tag 0x000d"
+  ]
+ },
+ "models": [
+  {
+   "model": "EOS-1D",
+   "model_id": "0x80000001",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo1D",
+   "select": {
+    "model_regex": "\\b1DS?$",
+    "source_line": 1355
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": []
+  },
+  {
+   "model": "EOS-1DS",
+   "model_id": "0x80000167",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo1D",
+   "select": {
+    "model_regex": "\\b1DS?$",
+    "source_line": 1355
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": []
+  },
+  {
+   "model": "EOS-1D Mark II",
+   "model_id": "0x80000174",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo1DmkII",
+   "select": {
+    "model_regex": "\\b1Ds? Mark II$",
+    "source_line": 1360
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": []
+  },
+  {
+   "model": "EOS-1Ds Mark II",
+   "model_id": "0x80000188",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo1DmkII",
+   "select": {
+    "model_regex": "\\b1Ds? Mark II$",
+    "source_line": 1360
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": []
+  },
+  {
+   "model": "EOS-1D Mark II N",
+   "model_id": "0x80000232",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo1DmkIIN",
+   "select": {
+    "model_regex": "\\b1Ds? Mark II N$",
+    "source_line": 1365
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": []
+  },
+  {
+   "model": "EOS-1D Mark III",
+   "model_id": "0x80000169",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo1DmkIII",
+   "select": {
+    "model_regex": "\\b1Ds? Mark III$",
+    "source_line": 1370
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 374,
+     "format": "int32u",
+     "add": 1,
+     "meaning": "mechanical actuations; ExifTool: may be valid only for some 1DmkIII copies, even on the same firmware",
+     "confidence": "low",
+     "source_line": 3615
+    }
+   ],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 370,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 3608
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 382,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 3608
+    }
+   ]
+  },
+  {
+   "model": "EOS-1Ds Mark III",
+   "model_id": "0x80000215",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo1DmkIII",
+   "select": {
+    "model_regex": "\\b1Ds? Mark III$",
+    "source_line": 1370
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 374,
+     "format": "int32u",
+     "add": 1,
+     "meaning": "mechanical actuations; ExifTool: may be valid only for some 1DmkIII copies, even on the same firmware",
+     "confidence": "low",
+     "source_line": 3615
+    }
+   ],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 370,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 3608
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 382,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 3608
+    }
+   ]
+  },
+  {
+   "model": "EOS-1D Mark IV",
+   "model_id": "0x80000281",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo1DmkIV",
+   "select": {
+    "model_regex": "\\b1D Mark IV$",
+    "source_line": 1375
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 556,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 3764
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 568,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 3764
+    }
+   ]
+  },
+  {
+   "model": "EOS-1D X",
+   "model_id": "0x80000269",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo1DX",
+   "select": {
+    "model_regex": "EOS-1D X$",
+    "source_line": 1380
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 720,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 3868
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 732,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 3868
+    }
+   ]
+  },
+  {
+   "model": "EOS 5D",
+   "model_id": "0x80000213",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo5D",
+   "select": {
+    "model_regex": "EOS 5D$",
+    "source_line": 1385
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 208,
+     "format": "int16u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 3983
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 204,
+     "format": "int32u",
+     "add": 0,
+     "confidence": "high",
+     "source_line": 3983
+    }
+   ]
+  },
+  {
+   "model": "EOS 5D Mark II",
+   "model_id": "0x80000218",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo5DmkII",
+   "select": {
+    "model_regex": "EOS 5D Mark II$",
+    "source_line": 1390
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 443,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 4369
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 455,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 4369
+    }
+   ]
+  },
+  {
+   "model": "EOS 5D Mark III",
+   "model_id": "0x80000285",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo5DmkIII",
+   "select": {
+    "model_regex": "EOS 5D Mark III$",
+    "source_line": 1395
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 652,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 4516
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 664,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 4516
+    }
+   ]
+  },
+  {
+   "model": "EOS 6D",
+   "model_id": "0x80000302",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo6D",
+   "select": {
+    "model_regex": "EOS 6D$",
+    "source_line": 1400
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 682,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 4620
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 694,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 4620
+    }
+   ]
+  },
+  {
+   "model": "EOS 7D",
+   "model_id": "0x80000250",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo7D",
+   "select": {
+    "model_regex": "EOS 7D$",
+    "source_line": 1405
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 491,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 4776
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 503,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 4776
+    }
+   ]
+  },
+  {
+   "model": "EOS 40D",
+   "model_id": "0x80000190",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo40D",
+   "select": {
+    "model_regex": "EOS 40D$",
+    "source_line": 1410
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 307,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 4884
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 319,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 4884
+    }
+   ]
+  },
+  {
+   "model": "EOS 50D",
+   "model_id": "0x80000261",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo50D",
+   "select": {
+    "model_regex": "EOS 50D$",
+    "source_line": 1415
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 411,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 5024
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 423,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 5024
+    }
+   ]
+  },
+  {
+   "model": "EOS 60D",
+   "model_id": "0x80000287",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo60D",
+   "select": {
+    "model_regex": "EOS 60D$",
+    "source_line": 1420
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 473,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 5121
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 485,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 5121
+    }
+   ]
+  },
+  {
+   "model": "EOS 70D",
+   "model_id": "0x80000325",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo70D",
+   "select": {
+    "model_regex": "EOS 70D$",
+    "source_line": 1425
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 691,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 5742
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 703,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 5742
+    }
+   ]
+  },
+  {
+   "model": "EOS 80D",
+   "model_id": "0x80000350",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo80D",
+   "select": {
+    "model_regex": "EOS 80D$",
+    "source_line": 1430
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 1198,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 5823
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 1210,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 5823
+    }
+   ]
+  },
+  {
+   "model": "EOS 450D / Rebel XSi / Kiss X2",
+   "model_id": "0x80000176",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo450D",
+   "select": {
+    "model_regex": "\\b(450D|REBEL XSi|Kiss X2)\\b",
+    "source_line": 1435
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 319,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 5916
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 307,
+     "format": "int32u",
+     "add": 0,
+     "confidence": "high",
+     "source_line": 5916
+    }
+   ]
+  },
+  {
+   "model": "EOS 500D / Rebel T1i / Kiss X3",
+   "model_id": "0x80000252",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo500D",
+   "select": {
+    "model_regex": "\\b(500D|REBEL T1i|Kiss X3)\\b",
+    "source_line": 1440
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 467,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 6041
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 479,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 6041
+    }
+   ]
+  },
+  {
+   "model": "EOS 550D / Rebel T2i / Kiss X4",
+   "model_id": "0x80000270",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo550D",
+   "select": {
+    "model_regex": "\\b(550D|REBEL T2i|Kiss X4)\\b",
+    "source_line": 1445
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 484,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 6146
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 496,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 6146
+    }
+   ]
+  },
+  {
+   "model": "EOS 600D / Rebel T3i / Kiss X5",
+   "model_id": "0x80000286",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo600D",
+   "select": {
+    "model_regex": "\\b(600D|REBEL T3i|Kiss X5)\\b",
+    "source_line": 1450
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 475,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 6251
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 487,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 6251
+    }
+   ]
+  },
+  {
+   "model": "EOS 650D / Rebel T4i / Kiss X6i",
+   "model_id": "0x80000301",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo650D",
+   "select": {
+    "model_regex": "\\b(650D|REBEL T4i|Kiss X6i)\\b",
+    "source_line": 1455
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 624,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 6353
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 636,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 6353
+    }
+   ]
+  },
+  {
+   "model": "EOS 700D / Rebel T5i / Kiss X7i",
+   "model_id": "0x80000326",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo650D",
+   "select": {
+    "model_regex": "\\b(700D|REBEL T5i|Kiss X7i)\\b",
+    "source_line": 1460
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 628,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 6362
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 640,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 6362
+    }
+   ]
+  },
+  {
+   "model": "EOS 750D / Rebel T6i / Kiss X8i",
+   "model_id": "0x80000393",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo750D",
+   "select": {
+    "model_regex": "\\b(750D|Rebel T6i|Kiss X8i)\\b",
+    "source_line": 1465
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": []
+  },
+  {
+   "model": "EOS 760D / Rebel T6s / 8000D",
+   "model_id": "0x80000347",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo750D",
+   "select": {
+    "model_regex": "\\b(760D|Rebel T6s|8000D)\\b",
+    "source_line": 1470
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": []
+  },
+  {
+   "model": "EOS 1000D / Rebel XS / Kiss F",
+   "model_id": "0x80000254",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo1000D",
+   "select": {
+    "model_regex": "\\b(1000D|REBEL XS|Kiss F)\\b",
+    "source_line": 1475
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 323,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 6547
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 311,
+     "format": "int32u",
+     "add": 0,
+     "confidence": "high",
+     "source_line": 6547
+    }
+   ]
+  },
+  {
+   "model": "EOS 1100D / Rebel T3 / Kiss X50",
+   "model_id": "0x80000288",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo600D",
+   "select": {
+    "model_regex": "\\b(1100D|REBEL T3|Kiss X50)\\b",
+    "source_line": 1480
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "FileIndex",
+     "offset": 475,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 6251
+    },
+    {
+     "name": "DirectoryIndex",
+     "offset": 487,
+     "format": "int32u",
+     "add": -1,
+     "confidence": "high",
+     "source_line": 6251
+    }
+   ]
+  },
+  {
+   "model": "EOS 1200D / Rebel T5 / Kiss X70",
+   "model_id": "0x80000327",
+   "containers": [
+    "CR2",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfo60D",
+   "select": {
+    "model_regex": "\\b(1200D|REBEL T5|Kiss X70)\\b",
+    "source_line": 1485
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": []
+  },
+  {
+   "model": "EOS R3",
+   "model_id": "0x80000450",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR3",
+   "select": {
+    "model_regex": "\\bEOS R3$",
+    "source_line": 1490,
+    "count": 4608,
+    "prefix": "bbcc"
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 4009,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + mechanical shutter; not compared with the number shown by the camera",
+     "confidence": "medium",
+     "source_line": 5631,
+     "reject": [
+      0,
+      65535,
+      4294967295
+     ]
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS R1",
+   "model_id": "0x80000495",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR5m2",
+   "select": {
+    "model_regex": "\\bEOS (R1|R5m2)$",
+    "source_line": 1495
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "PowerOnFileNumber",
+     "offset": 2149,
+     "format": "int16u",
+     "add": 0,
+     "meaning": "file number at power-on; not a shutter count",
+     "confidence": "high",
+     "source_line": 5307
+    }
+   ]
+  },
+  {
+   "model": "EOS R5 Mark II",
+   "model_id": "0x80000496",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR5m2",
+   "select": {
+    "model_regex": "\\bEOS (R1|R5m2)$",
+    "source_line": 1495
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "PowerOnFileNumber",
+     "offset": 2149,
+     "format": "int16u",
+     "add": 0,
+     "meaning": "file number at power-on; not a shutter count",
+     "confidence": "high",
+     "source_line": 5307
+    }
+   ]
+  },
+  {
+   "model": "EOS R5",
+   "model_id": "0x80000421",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR6",
+   "select": {
+    "model_regex": "\\bEOS R[56]$",
+    "source_line": 1500
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 2801,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + mechanical shutter",
+     "confidence": "high",
+     "source_line": 5184
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS R6",
+   "model_id": "0x80000453",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR6",
+   "select": {
+    "model_regex": "\\bEOS R[56]$",
+    "source_line": 1500
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 2801,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + mechanical shutter",
+     "confidence": "high",
+     "source_line": 5184
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS R6 Mark II",
+   "model_id": "0x80000481",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR6m2",
+   "select": {
+    "model_regex": "\\bEOS (R6m2|R8|R50)$",
+    "source_line": 1505
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 3369,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + mechanical shutter; R8 and R50 have no fully mechanical shutter, so electronic + EFCS",
+     "confidence": "high",
+     "source_line": 5218
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS R8",
+   "model_id": "0x80000487",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR6m2",
+   "select": {
+    "model_regex": "\\bEOS (R6m2|R8|R50)$",
+    "source_line": 1505
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 3369,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + mechanical shutter; R8 and R50 have no fully mechanical shutter, so electronic + EFCS",
+     "confidence": "high",
+     "source_line": 5218
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS R50",
+   "model_id": "0x80000480",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR6m2",
+   "select": {
+    "model_regex": "\\bEOS (R6m2|R8|R50)$",
+    "source_line": 1505
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 3369,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + mechanical shutter; R8 and R50 have no fully mechanical shutter, so electronic + EFCS",
+     "confidence": "high",
+     "source_line": 5218
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS R6 Mark III",
+   "model_id": "0x80000518",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR6m3",
+   "select": {
+    "model_regex": "\\bEOS R(6 Mark III|6 V|8 Mark II)$",
+    "source_line": 1510
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "ImageCount",
+     "offset": 2157,
+     "format": "int16u",
+     "add": 0,
+     "meaning": "images since the card was formatted (resets); not a shutter count",
+     "confidence": "low",
+     "source_line": 5518
+    }
+   ]
+  },
+  {
+   "model": "EOS R6 V",
+   "model_id": null,
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR6m3",
+   "select": {
+    "model_regex": "\\bEOS R(6 Mark III|6 V|8 Mark II)$",
+    "source_line": 1510
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "ImageCount",
+     "offset": 2157,
+     "format": "int16u",
+     "add": 0,
+     "meaning": "images since the card was formatted (resets); not a shutter count",
+     "confidence": "low",
+     "source_line": 5518
+    }
+   ]
+  },
+  {
+   "model": "EOS R8 Mark II",
+   "model_id": "0x80000543",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR6m3",
+   "select": {
+    "model_regex": "\\bEOS R(6 Mark III|6 V|8 Mark II)$",
+    "source_line": 1510
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": [
+    {
+     "name": "ImageCount",
+     "offset": 2157,
+     "format": "int16u",
+     "add": 0,
+     "meaning": "images since the card was formatted (resets); not a shutter count",
+     "confidence": "low",
+     "source_line": 5518
+    }
+   ]
+  },
+  {
+   "model": "EOS R7",
+   "model_id": "0x80000464",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR7",
+   "select": {
+    "model_regex": "\\bEOS R(7|10)$",
+    "source_line": 1515,
+    "count": 4608,
+    "prefix": "bbcc"
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 3219,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + mechanical shutter; composites (panorama JPEG) store 0/65535; upper 16 bits never seen non-zero",
+     "confidence": "medium",
+     "source_line": 5584,
+     "reject": [
+      0,
+      65535,
+      4294967295
+     ]
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS R10",
+   "model_id": "0x80000465",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR7",
+   "select": {
+    "model_regex": "\\bEOS R(7|10)$",
+    "source_line": 1515,
+    "count": 4608,
+    "prefix": "bbcc"
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 3219,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + mechanical shutter; composites (panorama JPEG) store 0/65535; upper 16 bits never seen non-zero",
+     "confidence": "medium",
+     "source_line": 5584,
+     "reject": [
+      0,
+      65535,
+      4294967295
+     ]
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS R50 V",
+   "model_id": "0x80000516",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR50V",
+   "select": {
+    "model_regex": "\\bEOS R50 V$",
+    "source_line": 1520
+   },
+   "obfuscated": false,
+   "shutter_count": [],
+   "other_tags": []
+  },
+  {
+   "model": "EOS R100",
+   "model_id": "0x80000498",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoR100",
+   "select": {
+    "model_regex": "\\bEOS R100$",
+    "source_line": 1525,
+    "count": 4608,
+    "prefix": "bbbb"
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 2767,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + EFCS (body has no fully mechanical shutter)",
+     "confidence": "medium",
+     "source_line": 5606,
+     "reject": [
+      0,
+      65535,
+      4294967295
+     ]
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS RP",
+   "model_id": "0x80000433",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoRP",
+   "select": {
+    "model_regex": "\\bEOS RP$",
+    "source_line": 1530
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 2396,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + mechanical shutter",
+     "confidence": "high",
+     "source_line": 5551,
+     "fw_eq": "1.0.1"
+    },
+    {
+     "offset": 2400,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + mechanical shutter",
+     "confidence": "high",
+     "source_line": 5557,
+     "fw_ge": "1.6.0"
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "PowerShot G5 X Mark II",
+   "model_id": "0x00000804",
+   "containers": [
+    "CR3",
+    "JPEG"
+   ],
+   "makernote_tag": "0x000d",
+   "table": "CameraInfoG5XII",
+   "select": {
+    "model_regex": "\\bG5 X Mark II$",
+    "source_line": 1535
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 659,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + mechanical shutter",
+     "confidence": "high",
+     "source_line": 5651,
+     "filetype": "JPEG"
+    },
+    {
+     "offset": 2709,
+     "format": "int32u",
+     "add": 0,
+     "meaning": "electronic + mechanical shutter",
+     "confidence": "high",
+     "source_line": 5661,
+     "filetype": "CR3"
+    }
+   ],
+   "other_tags": [
+    {
+     "name": "DirectoryIndex",
+     "offset": 2849,
+     "format": "int32u",
+     "add": 0,
+     "confidence": "high",
+     "source_line": 5667,
+     "filetype": "JPEG"
+    },
+    {
+     "name": "FileIndex",
+     "offset": 2861,
+     "format": "int32u",
+     "add": 1,
+     "confidence": "high",
+     "source_line": 5673,
+     "filetype": "JPEG"
+    }
+   ]
+  },
+  {
+   "model": "EOS-1D",
+   "model_id": "0x80000001",
+   "containers": [
+    "CR2",
+    "TIFF",
+    "JPEG"
+   ],
+   "makernote_tag": "0x0093",
+   "table": "FileInfo",
+   "select": {
+    "rule": "TIFF byte order is big-endian (MM)"
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 2,
+     "format": "int32u",
+     "meaning": "mechanical actuations",
+     "confidence": "medium",
+     "source_line": 7817
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS-1DS",
+   "model_id": "0x80000167",
+   "containers": [
+    "CR2",
+    "TIFF",
+    "JPEG"
+   ],
+   "makernote_tag": "0x0093",
+   "table": "FileInfo",
+   "select": {
+    "rule": "TIFF byte order is big-endian (MM)"
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 2,
+     "format": "int32u",
+     "meaning": "mechanical actuations",
+     "confidence": "medium",
+     "source_line": 7817
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS-1D Mark II",
+   "model_id": "0x80000174",
+   "containers": [
+    "CR2",
+    "TIFF",
+    "JPEG"
+   ],
+   "makernote_tag": "0x0093",
+   "table": "FileInfo",
+   "select": {
+    "rule": "Model =~ \\b1Ds? Mark II\\b"
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 2,
+     "format": "int32u, 16-bit halves swapped",
+     "meaning": "mechanical actuations; reported to change when a settings file is loaded on the 1DsMkII",
+     "confidence": "medium",
+     "source_line": 7822
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS-1Ds Mark II",
+   "model_id": "0x80000188",
+   "containers": [
+    "CR2",
+    "TIFF",
+    "JPEG"
+   ],
+   "makernote_tag": "0x0093",
+   "table": "FileInfo",
+   "select": {
+    "rule": "Model =~ \\b1Ds? Mark II\\b"
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 2,
+     "format": "int32u, 16-bit halves swapped",
+     "meaning": "mechanical actuations; reported to change when a settings file is loaded on the 1DsMkII",
+     "confidence": "medium",
+     "source_line": 7822
+    }
+   ],
+   "other_tags": []
+  },
+  {
+   "model": "EOS-1D Mark II N",
+   "model_id": "0x80000232",
+   "containers": [
+    "CR2",
+    "TIFF",
+    "JPEG"
+   ],
+   "makernote_tag": "0x0093",
+   "table": "FileInfo",
+   "select": {
+    "rule": "Model =~ \\b1Ds? Mark II\\b"
+   },
+   "obfuscated": false,
+   "shutter_count": [
+    {
+     "offset": 2,
+     "format": "int32u, 16-bit halves swapped",
+     "meaning": "mechanical actuations; reported to change when a settings file is loaded on the 1DsMkII",
+     "confidence": "medium",
+     "source_line": 7822
+    }
+   ],
+   "other_tags": []
+  }
+ ],
+ "no_shutter_count": [
+  {
+   "model": "EOS R",
+   "model_id": "0x80000424",
+   "reason": "no CameraInfo table"
+  },
+  {
+   "model": "EOS Ra",
+   "model_id": null,
+   "reason": "no CameraInfo table"
+  },
+  {
+   "model": "EOS R5 C",
+   "model_id": null,
+   "reason": "model string does not match /EOS R[56]$/"
+  },
+  {
+   "model": "EOS R1",
+   "model_id": "0x80000495",
+   "reason": "CameraInfoR5m2: PowerOn*/file numbers only"
+  },
+  {
+   "model": "EOS R5 Mark II",
+   "model_id": "0x80000496",
+   "reason": "CameraInfoR5m2: PowerOn*/file numbers only"
+  },
+  {
+   "model": "EOS R6 Mark III",
+   "model_id": "0x80000518",
+   "reason": "CameraInfoR6m3: ImageCount only (resets on format)"
+  },
+  {
+   "model": "EOS R6 V",
+   "model_id": null,
+   "reason": "CameraInfoR6m3: ImageCount only"
+  },
+  {
+   "model": "EOS R8 Mark II",
+   "model_id": "0x80000543",
+   "reason": "CameraInfoR6m3: ImageCount only"
+  },
+  {
+   "model": "EOS R50 V",
+   "model_id": "0x80000516",
+   "reason": "CameraInfoR50V: PowerOnTime only"
+  },
+  {
+   "model": "EOS RP firmware 1.1.0-1.5.0",
+   "model_id": "0x80000433",
+   "reason": "offset untested between 1.0.1 and 1.6.0"
+  },
+  {
+   "model": "EOS-1D X Mark II / III, 1D C",
+   "model_id": null,
+   "reason": "no CameraInfo table"
+  },
+  {
+   "model": "EOS 5D Mark IV, 5DS, 5DS R, 6D Mark II, 7D Mark II, 90D, 77D",
+   "model_id": null,
+   "reason": "no CameraInfo table"
+  },
+  {
+   "model": "EOS xxxD/xxxxD after 760D (800D, 850D, 200D, 250D, 1300D, 2000D, 4000D)",
+   "model_id": null,
+   "reason": "no CameraInfo table"
+  },
+  {
+   "model": "EOS 10D/20D/30D/300D/350D/400D/D30/D60",
+   "model_id": null,
+   "reason": "FileNumber only"
+  },
+  {
+   "model": "EOS M series (M, M2, M3, M5, M6, M6 II, M10, M50, M50 II, M100, M200)",
+   "model_id": null,
+   "reason": "no CameraInfo table"
+  },
+  {
+   "model": "PowerShot (except G5 X Mark II)",
+   "model_id": null,
+   "reason": "CameraInfoPowerShot: no counter"
+  }
+ ]
+}
