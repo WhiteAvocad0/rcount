@@ -1,0 +1,6 @@
+# Blank issues stay allowed: bug reports and camera requests need no form.
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/WhiteAvocad0/rcount/security/advisories/new
+    about: Please don't open a public issue for a vulnerability.

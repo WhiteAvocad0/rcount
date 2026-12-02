@@ -1,0 +1,73 @@
+# Cross-check report: RCount's count next to another tool's.
+# The reader page fills this form through the address (one query parameter per
+# field `id`), so the ids below must stay identical to the ones the live site
+# (https://rcount.app) sends. Do not rename or remove a field id.
+name: Cross-check report
+description: Compare RCount's shutter count with another tool's reading for the same camera.
+title: "Cross-check: "
+labels: ["cross-check"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for checking RCount against another tool. Issues are public: please don't add a serial number, a file name or other personal details, and don't attach the photo.
+  - type: input
+    id: model
+    attributes:
+      label: Camera model
+      placeholder: Canon EOS R5
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware
+      placeholder: 2.2.1
+  - type: input
+    id: file_type
+    attributes:
+      label: File type
+      description: CR3 or JPEG
+  - type: input
+    id: shutter_mode
+    attributes:
+      label: Shutter mode of the photo
+      description: Mechanical, Electronic first curtain or Electronic
+  - type: input
+    id: rcount_total
+    attributes:
+      label: RCount total
+    validations:
+      required: true
+  - type: input
+    id: rcount_version
+    attributes:
+      label: RCount version
+  - type: input
+    id: other_tool
+    attributes:
+      label: Other tool
+      description: For example the ShutterCount app, a Canon service read-out, or another tool and its version.
+    validations:
+      required: true
+  - type: input
+    id: other_total
+    attributes:
+      label: Other tool total
+    validations:
+      required: true
+  - type: input
+    id: other_mechanical
+    attributes:
+      label: Other tool mechanical count
+      description: Leave as "not given" if the tool shows no separate mechanical count.
+  - type: input
+    id: match
+    attributes:
+      label: Match
+      description: '"yes", or "no" with the difference (other tool minus RCount).'
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything that helps explain a difference, such as shots taken between the photo and the other reading.
