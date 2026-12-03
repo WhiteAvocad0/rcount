@@ -79,7 +79,9 @@ Signing removes the warnings above. It costs money, ties a legal identity to the
 - **macOS**: an Apple Developer Program membership, a *Developer ID Application* certificate, and notarization of each build (Tauri reads `APPLE_SIGNING_IDENTITY`, plus `APPLE_API_KEY`/`APPLE_API_ISSUER`/`APPLE_API_KEY_PATH` or `APPLE_ID`/`APPLE_PASSWORD`/`APPLE_TEAM_ID`). The hardened runtime is already on; the app is not sandboxed and needs no entitlements for ImageCaptureCore outside the App Store.
 - **Windows**: an OV or EV code-signing certificate, or a cloud signing service such as Azure Trusted Signing, configured under `bundle.windows` in `src-tauri/tauri.conf.json`. SmartScreen may still warn until a new certificate has built up reputation.
 
-Until then, the CI workflow (`../.github/workflows/desktop.yml`) uses no secrets and uploads artifacts whose names end in `-unsigned`.
+- **Microsoft Store**: an MSIX package that Microsoft signs after certification, with no certificate of ours. The packaging is prepared and not yet submitted: see [`msix/README.md`](msix/README.md).
+
+Until then, the CI workflow (`../.github/workflows/desktop.yml`) uses no secrets. Its installers have names ending in `-unsigned`; the MSIX test package is signed only with a throwaway certificate made during the run.
 
 ## Layout
 
@@ -89,5 +91,6 @@ Until then, the CI workflow (`../.github/workflows/desktop.yml`) uses no secrets
 | `src-tauri/tauri.conf.json`, `src-tauri/capabilities/` | Window, content security policy, permissions, bundle settings |
 | `ui/` | The interface: plain HTML, CSS and ES modules, no build step, self-hosted font |
 | `scripts/copy-parser.mjs` | Copies `../parser` into `ui/parser` before a build |
+| `msix/`, `scripts/make-msix.ps1`, `scripts/msix-*.mjs` | Microsoft Store (MSIX) packaging: see [`msix/README.md`](msix/README.md) |
 
 Canon and EOS are trademarks of Canon Inc. RCount is not affiliated with, endorsed by or sponsored by Canon.

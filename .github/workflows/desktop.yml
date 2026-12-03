@@ -12,6 +12,7 @@ on:
       - "desktop/**"
       - "parser/**"
       - ".github/workflows/desktop.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -107,5 +108,65 @@ jobs:
         with:
           name: ${{ matrix.artifact }}
           path: ${{ matrix.path }}
+          if-no-files-found: error
+          retention-days: 14
+
+  msix:
+    name: Microsoft Store package (Windows x64)
+    needs: test
+    # Main, or a manual run by someone with write access. See desktop/msix/README.md.
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: desktop/src-tauri
+          key: msix
+      - name: Install the Tauri CLI
+        working-directory: desktop
+        run: npm ci --ignore-scripts
+      # A package built with the placeholder identity can never be submitted;
+      # its artifact names say so.
+      - name: Check the manifest
+        id: manifest
+        shell: pwsh
+        working-directory: desktop
+        run: |
+          $json = node scripts/msix-manifest.mjs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $info = $json | ConvertFrom-Json
+          $suffix = if ($info.placeholderIdentity) { '-placeholder-identity' } else { '' }
+          "suffix=$suffix" >> $env:GITHUB_OUTPUT
+          foreach ($blocker in $info.storeBlockers) { "::warning title=MSIX not for the Store::$blocker" }
+      # No secrets: the Store signs the unsigned package. The test copy is
+      # signed with a certificate made in this job, whose key is then deleted.
+      - name: Build the MSIX packages
+        shell: pwsh
+        working-directory: desktop
+        run: ./scripts/make-msix.ps1 -TestSign
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rcount-desktop-msix-x64-store-unsigned${{ steps.manifest.outputs.suffix }}
+          path: desktop/src-tauri/target/msix/*-store-unsigned.msix
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rcount-desktop-msix-x64-test-signed${{ steps.manifest.outputs.suffix }}
+          path: |
+            desktop/src-tauri/target/msix/*-test-signed.msix
+            desktop/src-tauri/target/msix/*-test-signed.cer
           if-no-files-found: error
           retention-days: 14
