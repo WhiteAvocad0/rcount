@@ -1,0 +1,85 @@
+# RCount Desktop
+
+A free, open-source (MIT) app for macOS and Windows that reads a Canon camera's shutter count over USB. Plug the camera in, switch it on, and the app shows the count. It is the desktop companion of <https://rcount.app> and shares its photo parser (`../parser`).
+
+Status: version 0.1.0, pre-release. Builds are **unsigned** (see [Running an unsigned build](#running-an-unsigned-build)).
+
+## What it reads
+
+- **Over USB (PTP)**: the counters the camera reports. Some models give an exact number; many mirrorless bodies round it to the nearest 1,000.
+- **From the newest photo on the card**: where a model writes the exact count into its CR3 or JPEG files, the app reads only the parts of that one photo that hold the metadata, through the camera, and shows the exact number.
+- **From a photo you drop on the window**: the same parser as rcount.app.
+
+Which camera gives which precision is listed in the app under **Cameras**; the source of that list is [`ui/support.js`](ui/support.js) (USB) and [`../parser/models.js`](../parser/models.js) (photos), with the research behind it in [`../research/canon-shuttercount-map.md`](../research/canon-shuttercount-map.md). "Tested" means confirmed on a real camera or photo; "expected" means taken from published research and not yet confirmed with RCount.
+
+## Privacy
+
+- **Read-only.** The app sends only PTP operations that read. It never changes a camera setting, and never writes to, deletes from or formats a card.
+- **Offline.** The app makes no network requests: no telemetry, no update check, no crash reporting, no remote fonts or scripts. Its content security policy allows nothing but its own files and the local IPC channel to the four camera commands (`list_cameras`, `read_camera`, `read_photo_range`, `close_camera`). Links in **About** are shown as text to copy; the app cannot open a browser.
+- **Nothing is stored.** The only thing kept between runs is the chosen language. Readings, photo names and dates live in memory until the window closes. There is no log file.
+- **Serial number.** The app never shows a full serial number. A report leaves the serial out unless you tick the box, each time, and then includes only its last digits.
+- **Reports.** A report (text or PNG) is written only when you press Save, and copied only when you press Copy. It contains the model, firmware, counts, the name of the photo the exact count came from, the time of the reading and the list of read operations. Check it before you post it.
+
+One exception outside the app itself: on a Windows PC without the Microsoft Edge WebView2 runtime (some older Windows 10 installations), the **installer** downloads that runtime from Microsoft. Windows 11 already has it.
+
+Security reports: see [`../SECURITY.md`](../SECURITY.md).
+
+## Build from source
+
+Requirements: [Rust](https://rustup.rs) (stable), Node.js 22 or later, and the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) for your system (Xcode command line tools on macOS; MSVC build tools and WebView2 on Windows).
+
+```
+cd desktop
+npm ci --ignore-scripts        # installs only the pinned Tauri CLI
+npx tauri dev                  # run from source
+npx tauri build -- --locked    # release bundles in src-tauri/target/release/bundle/
+```
+
+`--locked` builds exactly the crate versions in `src-tauri/Cargo.lock`. macOS produces `RCount Desktop.app` and a `.dmg`; Windows produces an NSIS installer (`.exe`) that installs for the current user, without administrator rights.
+
+Checks, none of which touch a camera:
+
+```
+node scripts/copy-parser.mjs
+cd src-tauri
+cargo test --lib --locked
+cargo clippy --all-targets --locked -- -D warnings
+```
+
+The UI can be previewed in a browser with canned data: see [`ui/README-preview.md`](ui/README-preview.md).
+
+## Running an unsigned build
+
+The builds are not signed with a developer certificate, so the operating system warns before the first start. Download only from this repository, and build from source if you would rather not trust a binary.
+
+**macOS** (the app carries an ad-hoc signature only, and is not notarized)
+
+- macOS 15 or later: open the app once and dismiss the warning, then go to **System Settings → Privacy & Security**, scroll to the message about RCount Desktop and choose **Open Anyway**.
+- macOS 11 to 14: right-click (or Control-click) the app, choose **Open**, then **Open** again.
+- Or remove the quarantine flag in Terminal: `xattr -dr com.apple.quarantine "/Applications/RCount Desktop.app"`
+
+If Image Capture or Photos opens when the camera is connected, close it: only one app can talk to the camera at a time.
+
+**Windows**
+
+SmartScreen shows "Windows protected your PC". Choose **More info**, then **Run anyway**. The installer needs no administrator rights.
+
+## Code signing (not done; the owner's decision)
+
+Signing removes the warnings above. It costs money, ties a legal identity to the builds, and puts secrets into the release process, so it is deliberately left undecided:
+
+- **macOS**: an Apple Developer Program membership, a *Developer ID Application* certificate, and notarization of each build (Tauri reads `APPLE_SIGNING_IDENTITY`, plus `APPLE_API_KEY`/`APPLE_API_ISSUER`/`APPLE_API_KEY_PATH` or `APPLE_ID`/`APPLE_PASSWORD`/`APPLE_TEAM_ID`). The hardened runtime is already on; the app is not sandboxed and needs no entitlements for ImageCaptureCore outside the App Store.
+- **Windows**: an OV or EV code-signing certificate, or a cloud signing service such as Azure Trusted Signing, configured under `bundle.windows` in `src-tauri/tauri.conf.json`. SmartScreen may still warn until a new certificate has built up reputation.
+
+Until then, the CI workflow (`../.github/workflows/desktop.yml`) uses no secrets and uploads artifacts whose names end in `-unsigned`.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src-tauri/src/` | Rust: PTP decoding, the macOS (ImageCaptureCore) and Windows (WPD) transports, the four commands |
+| `src-tauri/tauri.conf.json`, `src-tauri/capabilities/` | Window, content security policy, permissions, bundle settings |
+| `ui/` | The interface: plain HTML, CSS and ES modules, no build step, self-hosted font |
+| `scripts/copy-parser.mjs` | Copies `../parser` into `ui/parser` before a build |
+
+Canon and EOS are trademarks of Canon Inc. RCount is not affiliated with, endorsed by or sponsored by Canon.

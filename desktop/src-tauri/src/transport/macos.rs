@@ -25,7 +25,7 @@
 //! Each wait happens once with a fixed deadline. Nothing is retried.
 
 use super::{Candidate, Session, TransportError, CANON_USB_VENDOR};
-use crate::ptp::{Operation, Reply};
+use crate::ptp::{Operation, Reply, MAX_REPLY_BYTES};
 use block2::{DynBlock, RcBlock};
 use dispatch2::DispatchQueue;
 use objc2::rc::Retained;
@@ -343,7 +343,7 @@ pub fn open(id: &str) -> Result<Box<dyn Session>, TransportError> {
     let link = Arc::new(Link::default());
     let rx = link.listen();
     let (uuid, registered) = (id.to_owned(), link.clone());
-    on_main(move |delegate| -> Result<(), TransportError> {
+    let requested = on_main(move |delegate| -> Result<(), TransportError> {
         let mut state = delegate.ivars().borrow_mut();
         let camera = state.camera(&uuid).ok_or(TransportError::NoCamera)?;
         unsafe {
@@ -359,26 +359,50 @@ pub fn open(id: &str) -> Result<Box<dyn Session>, TransportError> {
             camera.requestOpenSession();
         }
         Ok(())
-    })??;
+    });
 
-    let outcome = match wait(&rx, Instant::now() + OPEN_WAIT) {
+    let outcome = requested.and_then(|registered| registered).and_then(|()| match wait(&rx, Instant::now() + OPEN_WAIT) {
         Ok(Event::Opened(result)) => result,
         Ok(Event::Removed | Event::Closed) => Err(TransportError::Disconnected),
         Ok(Event::Reply(_)) => Err(TransportError::Os("unexpected reply while opening".into())),
         Err(e) => Err(e),
-    };
+    });
     match outcome {
         Ok(()) => Ok(Box::new(IccSession { id: id.to_owned(), link })),
         Err(e) => {
-            // Forget the request. If the session opens late, the delegate
-            // finds no link for it and closes it straight away.
-            let uuid = id.to_owned();
-            post(move |delegate| {
-                delegate.ivars().borrow_mut().links.remove(&uuid);
-            });
+            abandon(id.to_owned(), link);
             Err(e)
         }
     }
+}
+
+/// Gives up an open request that failed or was not answered in time, so no
+/// session stays open without an owner. This also covers a request block the
+/// main thread ran only after the caller stopped waiting for it.
+///
+/// - Session not open yet: the link is forgotten, so if it opens late the
+///   delegate finds no link for it and closes it straight away.
+/// - Session opened while the caller was giving up: it is closed here.
+/// - The link in the table belongs to another session: nothing is touched.
+fn abandon(uuid: String, link: Arc<Link>) {
+    post(move |delegate| {
+        let camera = {
+            let mut state = delegate.ivars().borrow_mut();
+            if !state.links.get(&uuid).is_some_and(|registered| Arc::ptr_eq(registered, &link)) {
+                return;
+            }
+            state.links.remove(&uuid);
+            state.camera(&uuid)
+        };
+        if let Some(camera) = camera {
+            // SAFETY: main thread; plain ImageCaptureCore calls on a retained device.
+            unsafe {
+                if camera.hasOpenSession() {
+                    camera.requestCloseSession();
+                }
+            }
+        }
+    });
 }
 
 impl Session for IccSession {
@@ -405,6 +429,9 @@ impl Session for IccSession {
                 let response = response.map(|r| r.to_vec()).unwrap_or_default();
                 let result = match (error, response.get(6..8)) {
                     (Some(e), _) => Err(command_error(e)),
+                    (None, _) if data.is_some_and(|d| d.length() > MAX_REPLY_BYTES) => {
+                        Err(TransportError::Os("the camera sent more data than one reply may hold".into()))
+                    }
                     (None, Some(code)) => Ok(Reply {
                         code: u16::from_le_bytes([code[0], code[1]]),
                         data: data.map(|d| d.to_vec()).unwrap_or_default(),

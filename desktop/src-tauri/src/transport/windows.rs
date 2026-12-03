@@ -24,7 +24,9 @@
 //! marked `FIRST TEST` below.
 
 use super::{Candidate, Session, TransportError, CANON_USB_VENDOR};
-use crate::ptp::{op, DataPhase, Operation, Reply, MAX_PARTIAL_BYTES};
+use crate::ptp::{op, DataPhase, Operation, Reply, MAX_REPLY_BYTES};
+use std::hash::{BuildHasher, RandomState};
+use std::sync::OnceLock;
 use windows::core::{Error, GUID, HRESULT, HSTRING, PWSTR};
 use windows::Win32::Devices::PortableDevices::{
     IPortableDevice, IPortableDeviceManager, IPortableDevicePropVariantCollection, IPortableDeviceValues,
@@ -44,9 +46,6 @@ use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED,
 };
 
-/// Largest data phase accepted for one reply: one full GetPartialObject, or a
-/// handle list for a very full card (4 bytes per object).
-const MAX_REPLY_BYTES: usize = MAX_PARTIAL_BYTES as usize;
 /// Bytes asked from the driver per `READ_DATA` call.
 const READ_CHUNK: usize = 64 * 1024;
 
@@ -171,6 +170,16 @@ fn is_canon(pnp_id: &str, maker: Option<&str>) -> bool {
         || maker.is_some_and(|m| m.trim_start().to_ascii_lowercase().starts_with("canon"))
 }
 
+/// The id handed to the UI for one PnP device path. A USB device path embeds
+/// the device's serial number when it has one, so the path itself stays in
+/// this module: the UI gets a hash keyed with a per-process random value,
+/// which [`open`] matches against the devices Windows currently lists. It is
+/// stable until the app quits and means nothing outside this process.
+fn token(pnp_id: &str) -> String {
+    static KEY: OnceLock<RandomState> = OnceLock::new();
+    format!("{:016x}", KEY.get_or_init(RandomState::new).hash_one(pnp_id.to_ascii_lowercase()))
+}
+
 fn manager() -> Result<IPortableDeviceManager, TransportError> {
     // SAFETY: COM is initialized on this thread by the caller's `Com` guard.
     unsafe { CoCreateInstance(&PortableDeviceManager, None, CLSCTX_INPROC_SERVER) }
@@ -209,24 +218,25 @@ pub fn list() -> Result<Vec<Candidate>, TransportError> {
         let name = device_string(&m, &wide, friendly_name)
             .or_else(|| device_string(&m, &wide, description))
             .unwrap_or_else(|| "Canon camera".to_string());
-        out.push(Candidate { usb_vendor_id: usb_id(&id, "vid_"), usb_product_id: usb_id(&id, "pid_"), id, name });
+        out.push(Candidate { usb_vendor_id: usb_id(&id, "vid_"), usb_product_id: usb_id(&id, "pid_"), id: token(&id), name });
     }
     Ok(out)
 }
 
 pub fn open(id: &str) -> Result<Box<dyn Session>, TransportError> {
     let com = Com::init()?;
-    {
-        // Only a Canon camera the OS currently reports may be opened.
+    // Only a Canon camera the OS currently reports may be opened; `id` is a
+    // token from `list`, never a device path chosen by the caller.
+    let pnp_id = {
         let m = manager()?;
-        let wide = HSTRING::from(id);
-        let listed = pnp_ids(&m)?.iter().any(|p| p.eq_ignore_ascii_case(id));
-        if !listed || !is_canon(id, device_string(&m, &wide, manufacturer).as_deref()) {
+        let pnp_id = pnp_ids(&m)?.into_iter().find(|p| token(p) == id).ok_or(TransportError::NoCamera)?;
+        if !is_canon(&pnp_id, device_string(&m, &HSTRING::from(pnp_id.as_str()), manufacturer).as_deref()) {
             return Err(TransportError::NoCamera);
         }
-    }
-    let device = connect(id, GENERIC_READ)?;
-    Ok(Box::new(WpdSession { device, id: id.to_string(), write_access: false, _com: com }))
+        pnp_id
+    };
+    let device = connect(&pnp_id, GENERIC_READ)?;
+    Ok(Box::new(WpdSession { device, id: pnp_id, write_access: false, _com: com }))
 }
 
 fn values() -> windows::core::Result<IPortableDeviceValues> {
@@ -261,6 +271,7 @@ fn connect(id: &str, access: u32) -> Result<IPortableDevice, TransportError> {
 struct WpdSession {
     // Declared before `_com` so the device is released before COM is torn down.
     device: IPortableDevice,
+    /// PnP device path, for reopening. Never shown or returned.
     id: String,
     /// Set once the WPD handle had to be reopened with GENERIC_WRITE (see `send`).
     write_access: bool,
@@ -475,6 +486,16 @@ mod tests {
         assert!(is_canon(r"\\?\swd#something", Some("Canon Inc.")));
         assert!(!is_canon(r"\\?\usb#vid_054c&pid_0000#x", Some("Sony")));
         assert!(!is_canon(r"\\?\usb#vid_054c&pid_0000#x", None));
+    }
+
+    #[test]
+    fn the_ui_id_hides_the_device_path() {
+        let id = token(R5);
+        assert_eq!(id.len(), 16);
+        assert!(!id.contains("3817") && !R5.contains(&id));
+        // Stable within the process, whatever the path's letter case.
+        assert_eq!(id, token(&R5.to_uppercase()));
+        assert_ne!(id, token(&R5.replace("3817", "3818")));
     }
 
     #[test]

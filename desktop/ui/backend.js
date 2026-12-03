@@ -1,8 +1,8 @@
 // The camera backend: Tauri commands in the app, a mock in a plain browser.
 //   list_cameras() -> [{ id, name, usbVendorId, usbProductId }]
 //   read_camera({ id }) -> { status: 'ok', reading, photo } | { status: 'error', kind, message }
-//     photo: null | { name, format, size, captured, storage, parseable, examined, note },
-//     the newest photo on the card. While photo.parseable the session stays open for
+//     photo: null | { name, format, size, captured, slot, parseable, examined, objects, complete },
+//     the newest photo found on the card (photoNote says why there is none). While photo.parseable the session stays open for
 //   read_photo_range({ offset, length }) -> raw bytes (at most 16 MiB), then
 //   close_camera().
 // Every command is read-only; see src-tauri/src/lib.rs and count.rs.
@@ -18,7 +18,16 @@ export async function createBackend() {
       closeCamera: () => invoke('close_camera'),
     };
   }
-  // No Tauri: a browser preview with canned data (README-preview.md).
-  const { createMock } = await import('./mock.js');
-  return { preview: true, ...createMock(new URLSearchParams(location.search).get('mock')) };
+  // No Tauri. Canned data is for the browser preview only (README-preview.md):
+  // a page served from this computer that asks for it with ?mock=NAME. Anything
+  // else gets a backend that reads nothing, so the app can never show made-up
+  // counts if Tauri's bridge is missing.
+  const mock = new URLSearchParams(location.search).get('mock');
+  const local = location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname);
+  if (mock && local) {
+    const { createMock } = await import('./mock.js');
+    return { preview: true, ...createMock(mock) };
+  }
+  const unavailable = async () => { throw new Error('the app could not reach its camera backend'); };
+  return { preview: false, listCameras: unavailable, readCamera: unavailable, readPhotoRange: unavailable, closeCamera: async () => {} };
 }

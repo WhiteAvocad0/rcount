@@ -2,6 +2,8 @@
 
 This repository holds the parser behind <https://rcount.app>. It reads a Canon photo's metadata in the visitor's browser (or in Node); no photo is uploaded and there is no server-side processing.
 
+It also holds RCount Desktop (`desktop/`), an app for macOS and Windows that reads a Canon camera's counters over USB. The app is read-only towards the camera and makes no network requests.
+
 ## Reporting a vulnerability
 
 Please report privately, not in a public issue:
@@ -17,13 +19,16 @@ You can expect a first reply within 7 days. Please allow up to 90 days for a fix
 - Script or markup injection through photo metadata (model, firmware and similar strings).
 - Any way to make the page send a photo, or data derived from one, over the network.
 - The live site's response headers, Content Security Policy and third-party resources.
+- RCount Desktop (`desktop/`): any way to make the app write to, delete from or change a camera or its card; any network request by the app; a crafted camera response or photo that crashes it, runs code or escapes its read limits; a serial number, photo name or other reading leaving the app without the user choosing to save or copy it; a web view that can reach more than the four camera commands.
 
 ## Out of scope
 
 - A visitor freezing their own tab with a file they built themselves, when it has no effect on anyone else, beyond the limits the parser already enforces.
 - Problems that need a compromised browser, a malicious extension or physical access to the device.
 - Missing features, such as unsupported camera models.
+- The operating system's warnings about unsigned RCount Desktop builds (the builds are not yet code-signed), and tampering that needs write access to the installed app.
 
 ## Supported versions
 
 Only the current `main` branch, which is the parser the live site serves.
+For RCount Desktop, the latest release, or `main` while there is none.

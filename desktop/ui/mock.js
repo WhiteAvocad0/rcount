@@ -59,7 +59,7 @@ const cardPhoto = (count) => {
   const bytes = syntheticJpeg('Canon EOS R5', count, 0x0af1);
   return {
     bytes,
-    photo: { name: 'IMG_1234.JPG', format: 'JPEG', size: bytes.length, captured: '2026-12-03T15:12:40', storage: 'SD 1', parseable: true, examined: 3, note: null },
+    photo: { name: 'IMG_1234.JPG', format: 'JPEG', size: bytes.length, captured: '2026-12-03T15:12:40', storage: 0x00020001, slot: 2, parseable: true, examined: 64, objects: 1010, complete: false, note: 'Newest by capture date among the 64 most recent files examined (1010 on the cards).' },
   };
 };
 const withPhoto = (count) => {
@@ -75,12 +75,12 @@ const SCENARIOS = {
   'r5-stale': withPhoto(101204),
   // The card's newest photo counts more than the camera: not this camera's.
   'r5-other': withPhoto(120480),
-  'r5-nophoto': { cameras: [R5], read: () => ({ ...ok(r5Usb()), photo: null }) },
+  'r5-nophoto': { cameras: [R5], read: () => ({ ...ok(r5Usb()), photo: null, photoNote: 'The camera reports no memory card.' }) },
   // Rounded over USB and nothing in its photos.
   r5ii: { cameras: [R5II], read: () => ({ ...ok(reading('Canon EOS R5 Mark II', '3-1.1.1', { total: 31000, mechanical: 12000, precision: 'thousands', source: '0xD167', rawWords: [16, 1, 12000, 31000] })), photo: null }) },
   // Older DSLRs answer property 0xD1AC with the exact total.
   'dslr-exact': { cameras: [D5III], read: () => ({ ...ok(reading('Canon EOS 5D Mark III', '3-1.3.6', { total: 148302, precision: 'exact', source: '0xD1AC', rawWords: [148302] })), photo: null }) },
-  thousands: { cameras: [R8], read: () => ({ ...ok(reading('Canon EOS R8', '3-1.4.0', { total: 114000, mechanical: 96000, precision: 'thousands', source: '0xD167', rawWords: [16, 1, 96000, 114000] })), photo: { name: 'MVI_0042.MP4', format: 'MP4', size: 48211456, captured: '2026-12-03T14:02:11', storage: 'SD 1', parseable: false, examined: 1, note: 'the newest file on the card is a movie' } }) },
+  thousands: { cameras: [R8], read: () => ({ ...ok(reading('Canon EOS R8', '3-1.4.0', { total: 114000, mechanical: 96000, precision: 'thousands', source: '0xD167', rawWords: [16, 1, 96000, 114000] })), photo: { name: 'IMG_0042.HIF', format: 'HEIF', size: 8211456, captured: '2026-12-03T14:02:11', storage: 0x00010001, slot: 1, parseable: false, examined: 12, objects: 12, complete: true, note: 'Newest of all 12 files on the camera\'s cards, by capture date. It is a HEIF file; the exact count can only be read from a CR3 or JPEG.' }, photoNote: null }) },
   unverified: { cameras: [R8], read: () => ok(reading('Canon EOS R8', '3-1.4.0', { total: 113356, mechanical: 95595, precision: 'unverified', source: '0xD167', rawWords: [16, 1, 95595, 113356] })) },
   nocount: { cameras: [camera('mock-m50', 'Canon EOS M50', 0x32d1)], read: () => ok(reading('Canon EOS M50', '3-1.0.2', { reason: 'The camera did not report a shutter counter over USB.' })) },
   multi: { cameras: [R5, D5III], read: (id) => SCENARIOS[id === 'mock-5d3' ? 'dslr-exact' : 'r5-nophoto'].read() },
@@ -94,7 +94,7 @@ SCENARIOS.r5 = SCENARIOS['r5-photo'];
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 export function createMock(name) {
-  const scenario = SCENARIOS[name] || SCENARIOS.r5;
+  const scenario = Object.hasOwn(SCENARIOS, name) ? SCENARIOS[name] : SCENARIOS.nocamera;
   return {
     async listCameras() {
       await wait(120);

@@ -33,6 +33,7 @@ const state = {
   reading: null,          // the last camera reading
   card: null,             // the newest photo on its card: { info, res, failed }
   phase: null,            // 'card' while that photo is being read
+  cardNote: null,         // why there is no photo from the card (the backend's English)
   readAt: null,
   error: null,            // { kind, message }
   photo: null,            // the parser's result for the last photo
@@ -78,9 +79,11 @@ function shortDate(s) {
   return state.lang === 'zh' ? `${m[1]}年${Number(m[2])}月${Number(m[3])}日` : `${Number(m[3])} ${MONTHS[m[2] - 1]} ${m[1]}`;
 }
 
-function usedText(count, cycles) {
+// The share of the rating used; '≤' when the count behind it is rounded up.
+function usedText(count, cycles, roundedUp = false) {
   const pct = Math.round((count / cycles) * 100);
-  return pct < 1 ? tr('tile.usedUnder') : `${pct}%`;
+  if (pct < 1) return tr('tile.usedUnder');
+  return `${roundedUp ? '≤ ' : ''}${pct}%`;
 }
 
 const photoSupport = (model) => (models ? models.photoCountSupport(model) : { status: 'unknown' });
@@ -119,10 +122,9 @@ function facts() {
   const total = fromPhoto ? photo.shutterCount : r.total;
   const hero = total != null ? total : r.mechanical;
   const heroIsMech = total == null;
-  let heroLabel = 'result.totalAll';
-  if (fromPhoto) heroLabel = 'result.exactPhoto';
-  else if (heroIsMech) heroLabel = rounded ? 'tile.mechRounded' : 'result.mechanical';
-  else if (rounded) heroLabel = 'result.totalRounded';
+  let heroLabel = 'result.total';
+  if (heroIsMech) heroLabel = rounded ? 'result.mechRounded' : 'result.mechanical';
+  else if (rounded && !fromPhoto) heroLabel = 'result.totalRounded';
   const photoDate = photo ? shortDate(photo.dateTimeOriginal) : null;
   const photoName = (card && card.info.name) || tr('name.thisFile');
   return {
@@ -134,7 +136,8 @@ function facts() {
     wearRounded: rounded && (r.mechanical != null || !fromPhoto),
     cycles: ratingFor(r.model),
     support: photoSupport(r.model),
-    photoName,
+    photoDate,
+    // On screen only: the report leaves the file name out.
     photoFile: photoDate ? tr('result.photoFile', { name: photoName, date: photoDate }) : photoName,
     metaLabel: fromPhoto ? tr('meta.exactPhoto') : (kind === 'none' ? '' : tr(`meta.${kind}`)),
   };
@@ -147,7 +150,7 @@ function supportText(f) {
   if (f.fromPhoto || f.check) return null;
   if (status === 'yes') return f.kind === 'exact' ? null : tr('support.yes') + tr('support.takePhoto');
   if (status === 'no') {
-    if (f.kind === 'exact') return tr('support.noExact');
+    if (f.kind === 'exact') return null;
     const why = parserText(state.lang, 'reason', code, reason);
     return f.kind === 'none' ? why : tr('support.noRounded', { reason: why });
   }
@@ -172,10 +175,10 @@ function linkRow(label, url, statusEl) {
   const address = backend && backend.preview
     ? h('a', { class: 'url', href: url, target: '_blank', rel: 'noopener noreferrer', text: url })
     : h('span', { class: 'url', text: url });
-  return h('div', { class: 'link-row' },
-    h('dt', { text: label }),
-    h('dd', null, address,
-      h('button', { type: 'button', class: 'chip', text: tr('common.copy'), 'aria-label': `${tr('common.copy')}: ${label}`, onclick: () => copyText(url, statusEl, address) })));
+  return h('li', { class: 'link-row' },
+    h('span', { class: 'link-label', text: label }),
+    address,
+    h('button', { type: 'button', class: 'chip', text: tr('common.copy'), 'aria-label': `${tr('common.copy')}: ${label}`, onclick: () => copyText(url, statusEl, address) }));
 }
 
 // ---- pieces of a view ----
@@ -212,15 +215,19 @@ function usbTechRows(r) {
     [tr('details.source'), r.source ? tr('details.sourceUsb', { source: r.source }) : null],
     [tr('details.raw'), r.rawWords.length ? r.rawWords.join(', ') : null],
     [tr('details.firmware'), firmwareOf(r.firmware)],
+    [tr('details.cameraNote'), r.reason],
   ];
   if (card) {
     const i = card.info;
-    let outcome = i.note || (card.failed ? tr('fail.generic') : null);
+    let outcome = tr(i.parseable ? 'fail.generic' : 'details.cardOtherFormat');
     if (card.res) outcome = card.res.supported ? fmt(card.res.shutterCount) : parserText(state.lang, 'reason', card.res.reasonCode, card.res.reason, card.res.reasonArgs);
+    const whole = Number.isInteger(i.examined) && Number.isInteger(i.objects);
     rows.push(
-      [tr('details.card'), [i.name, i.format, Number.isFinite(i.size) ? megabytes(i.size) : null, i.storage].filter(Boolean).join(' · ')],
-      [tr('details.cardExamined'), i.examined != null ? String(i.examined) : null],
+      [tr('details.card'), [i.name, i.format, Number.isFinite(i.size) ? megabytes(i.size) : null, Number.isInteger(i.slot) ? tr('details.cardSlot', { n: i.slot }) : null].filter(Boolean).join(' · ')],
+      [tr('details.cardExamined'), whole ? tr('details.cardExaminedValue', { examined: fmt(i.examined), objects: fmt(i.objects) }) : null],
       [tr('details.cardResult'), outcome]);
+  } else {
+    rows.push([tr('details.card'), state.cardNote]);
   }
   return rows;
 }
@@ -239,7 +246,7 @@ function explainer() {
 
 // ---- supported cameras ----
 function camerasTable() {
-  const badge = (cls, text, note) => h('span', { class: `cam-badge cam-${cls}` }, text, note ? h('span', { class: 'cam-note', text: ` · ${note}` }) : null);
+  const badge = (cls, text, note) => h('span', { class: `cam-badge cam-${cls}` }, text, note ? h('span', { class: 'cam-note', text: note }) : null);
   const status = (tested) => tr(tested ? 'cams.tested' : 'cams.expected');
   const table = h('table', { class: 'cams' },
     h('thead', null, h('tr', null, ...['camera', 'usb', 'photo', 'best'].map((c) => h('th', { scope: 'col', text: tr(`cams.col.${c}`) })))));
@@ -338,7 +345,7 @@ function viewResult() {
   ];
   const support = supportText(f);
   const status = h('p', { class: 'fine', role: 'status' });
-  const crosscheck = () => [h('dl', { class: 'links' }, linkRow(tr('unverified.link'), LINKS.crosscheck, status)), status];
+  const crosscheck = () => [h('ul', { class: 'links' }, linkRow(tr('unverified.link'), LINKS.crosscheck, status)), status];
   const supportBlock = support ? [
     h('p', { class: 'callout', text: support }),
     f.support.status === 'unknown' ? crosscheck() : null,
@@ -349,7 +356,7 @@ function viewResult() {
       body: [
         h('p', { class: 'result-kicker', text: tr('none.kicker', { name }) }),
         title(tr('none.title'), 'result-message'),
-        h('p', { class: 'result-note', text: r.reason || tr('none.generic') }),
+        h('p', { class: 'result-note', text: tr('none.generic') }),
         supportBlock,
         techDetails(usbTechRows(r), r.log),
       ],
@@ -368,7 +375,7 @@ function viewResult() {
           f.photo && [tr('tile.cardPhoto'), fmt(f.photo.shutterCount)],
         ]),
         h('p', { class: 'raw' }, tr('unverified.raw', { source: r.source || 'USB' }), ' ', h('code', { text: r.rawWords.join(', ') || '—' })),
-        h('p', { class: 'result-note', text: [r.reason, tr('unverified.body')].filter(Boolean).join(' ') }),
+        h('p', { class: 'result-note', text: tr('unverified.body') }),
         crosscheck(),
         h('p', { class: 'result-meta', text: meta(f.metaLabel) }),
         techDetails(usbTechRows(r), r.log),
@@ -378,17 +385,14 @@ function viewResult() {
   }
 
   // A count on show: exact over USB, rounded over USB, or exact from the card's newest photo.
-  const usedPrefix = f.wearRounded && f.cycles && f.wear / f.cycles >= 0.005 ? '≤ ' : '';
   // One box for what must be read: why the number is rounded, what the card's
   // photo said, and whether a photo can give the exact number.
   const box = [];
   if (f.heroRounded) {
-    box.push(h('p', null,
-      h('strong', { text: tr('why.total', rangeOf(f.hero)) }),
-      f.mech != null ? tr('why.mechToo', rangeOf(f.mech)) : null));
+    box.push(h('p', null, h('strong', { text: tr('why.total', rangeOf(f.hero)) })));
   }
   if (f.check === 'stale' || f.check === 'over') {
-    box.push(h('p', { text: tr(`check.${f.check}`, { name: f.photoName, count: fmt(f.photo.shutterCount), total: fmt(r.total) }) }));
+    box.push(h('p', { text: tr(`check.${f.check}`, { count: fmt(f.photo.shutterCount) }) }));
   }
   if (support) box.push(h('p', { text: support }));
   const ratingNote = f.cycles ? tr(f.wearIsMech ? 'note.usedMech' : 'note.usedTotal') : null;
@@ -400,12 +404,12 @@ function viewResult() {
       h('p', { class: 'result-count', id: 'view-title', text: fmt(f.hero) }),
       h('p', { class: 'result-label', text: tr(f.heroLabel) }),
       f.fromPhoto ? h('p', { class: 'result-meta' }, f.photoFile,
-        f.check === 'match' ? [' · ', h('span', { class: 'ok', text: tr('check.match', { total: fmt(r.total) }) })] : null) : null,
+        f.check === 'match' ? [' · ', h('span', { class: 'ok', text: tr('check.match') })] : null) : null,
       tiles([
-        f.mech != null && [tr(f.rounded ? 'tile.mechRounded' : 'result.mechanical'), fmt(f.mech)],
+        f.mech != null && [tr('result.mechanical'), (f.rounded ? '≤ ' : '') + fmt(f.mech)],
         (f.check === 'stale' || f.check === 'over') && [tr('tile.cardPhoto'), fmt(f.photo.shutterCount)],
         f.cycles && [tr('tile.rating'), fmt(f.cycles)],
-        f.cycles && [tr('tile.used'), usedPrefix + usedText(f.wear, f.cycles)],
+        f.cycles && [tr('tile.used'), usedText(f.wear, f.cycles, f.wearRounded)],
       ]),
       h('p', { class: 'result-fun', text: funMessage(f.hero, state.lang) }),
       h('p', { class: 'result-meta', text: meta(f.metaLabel) }),
@@ -452,7 +456,7 @@ function viewPhoto() {
     body: [
       h('p', { class: 'result-kicker', text: tr('result.kickerPhoto', { name }) }),
       h('p', { class: 'result-count', id: 'view-title', text: fmt(p.shutterCount) }),
-      h('p', { class: 'result-label', text: tr('result.totalPhoto') }),
+      h('p', { class: 'result-label', text: tr('result.total') }),
       tiles([
         cycles && [tr('tile.rating'), fmt(cycles)],
         cycles && [tr('tile.used'), usedText(p.shutterCount, cycles)],
@@ -518,7 +522,7 @@ function renderStatic() {
     linkRow(tr('about.link.repo'), LINKS.repo, status),
     linkRow(tr('about.link.support'), LINKS.support, status),
     linkRow(tr('about.link.site'), LINKS.site, status),
-    linkRow(tr('about.link.crosscheck'), LINKS.crosscheck, status));
+    linkRow(tr('unverified.link'), LINKS.crosscheck, status));
 }
 
 let announced = '';
@@ -565,7 +569,7 @@ function playFocusLock() {
 // ---- camera ----
 let lastList = '';
 async function poll() {
-  if (state.view === 'reading' || document.hidden) return;
+  if (readLock || document.hidden) return;
   let cameras = [];
   let listError = null;
   try {
@@ -574,7 +578,7 @@ async function poll() {
   } catch (e) {
     listError = typeof e === 'string' ? e : (e && e.message) || 'unknown error';
   }
-  if (state.view === 'reading') return; // a read started while the list was on its way
+  if (readLock) return; // a read started while the list was on its way
   const signature = JSON.stringify([cameras, listError]);
   if (signature === lastList) return;
   lastList = signature;
@@ -584,13 +588,31 @@ async function poll() {
   if (state.view === 'waiting' || state.view === 'found') state.view = idleView();
   render();
   // Browser preview only: ?mock=…&auto=1 reads straight away, for screenshots.
-  if (backend.preview && state.view === 'found' && new URLSearchParams(location.search).has('auto')) readCamera();
+  if (backend.preview && state.view === 'found' && params.has('auto')) readCamera();
 }
+
+// One read at a time. The lock is held from the click until the card's photo
+// has been parsed and close_camera has resolved, so a second read_camera can
+// never be queued ahead of a range read that belongs to this one.
+let readLock = false;
+// Counts card-photo sessions; a range request from a session that has ended
+// (finished, failed or timed out) is refused here and never reaches the backend.
+let cardRun = 0;
 
 async function readCamera() {
   const camera = selected();
-  if (!camera || state.view === 'reading') return;
+  if (!camera || readLock || state.view === 'photoBusy') return;
+  readLock = true;
   go('reading', { focus: false });
+  try {
+    await readOnce(camera);
+  } finally {
+    readLock = false;
+    lastList = ''; // the next poll redraws the connection whatever happened meanwhile
+  }
+}
+
+async function readOnce(camera) {
   const started = Date.now();
   let res;
   try {
@@ -598,36 +620,39 @@ async function readCamera() {
   } catch (e) {
     res = { status: 'error', kind: 'internal', message: typeof e === 'string' ? e : (e && e.message) || '' };
   }
+  const ok = res && res.status === 'ok' && res.reading;
   // Let the corners hunt for a moment even when the camera answers at once.
   const rest = 600 - (Date.now() - started);
   if (rest > 0) await new Promise((resolve) => { setTimeout(resolve, rest); });
-
-  if (res && res.status === 'ok' && res.reading) {
+  const info = (ok && res.photo) || null;
+  let card = info ? { info, res: null, failed: false } : null;
+  if (info && info.parseable) {
+    // The backend kept the session open for this photo: read it, then always close.
+    state.phase = 'card';
+    render();
+    const run = ++cardRun;
+    try {
+      card.res = await readCardPhoto(info, () => run === cardRun);
+    } catch (e) {
+      console.error('RCount: card photo read failed:', e instanceof Error ? e.name : 'unknown error');
+      card.failed = true;
+    } finally {
+      cardRun += 1; // no more range requests from this session
+      try { await backend.closeCamera(); } catch { /* nothing more to do: the backend owns the session */ }
+      state.phase = null;
+    }
+  }
+  if (ok) {
     state.reading = { ...res.reading, rawWords: res.reading.rawWords || [], log: res.reading.log || [] };
     state.readAt = new Date();
-    const info = res.photo || null;
-    state.card = info ? { info, res: null, failed: false } : null;
-    if (info && info.parseable) {
-      // The backend kept the session open for this photo: read it, then always close.
-      state.phase = 'card';
-      render();
-      try {
-        state.card.res = await readCardPhoto(info);
-      } catch (e) {
-        console.error('RCount: card photo read failed:', e instanceof Error ? e.name : 'unknown error');
-        state.card.failed = true;
-      } finally {
-        try { await backend.closeCamera(); } catch { /* nothing more to do: the backend owns the session */ }
-        state.phase = null;
-      }
-    }
+    state.card = card;
+    state.cardNote = typeof res.photoNote === 'string' ? res.photoNote : null;
     go('result');
     if (frame.classList.contains('has-count')) playFocusLock();
   } else {
     state.error = { kind: (res && res.kind) || '', message: (res && res.message) || '' };
     go('error');
   }
-  lastList = ''; // the next poll redraws the connection whatever happened meanwhile
 }
 
 // The newest photo on the camera's card, read through the backend in the
@@ -637,11 +662,16 @@ function toBuffer(bytes) {
   if (ArrayBuffer.isView(bytes)) return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   return Uint8Array.from(bytes).buffer;
 }
-async function readCardPhoto(info) {
+async function readCardPhoto(info, live) {
   const { readShutterCount } = await import('./parser/index.js');
   const source = {
     size: info.size,
-    slice: (start, end) => ({ arrayBuffer: async () => toBuffer(await backend.readPhotoRange(start, Math.min(end, info.size) - start)) }),
+    slice: (start, end) => ({
+      arrayBuffer: async () => {
+        if (!live()) throw new Error('the camera session has ended');
+        return toBuffer(await backend.readPhotoRange(start, Math.min(end, info.size) - start));
+      },
+    }),
   };
   const reading = readShutterCount(source);
   reading.catch(() => {}); // a late failure after the timeout below is already handled
@@ -661,7 +691,7 @@ function choosePhoto() {
 
 let job = 0;
 async function handlePhoto(file) {
-  if (!file || state.view === 'reading') return;
+  if (!file || readLock) return;
   const mine = ++job;
   go('photoBusy', { focus: false });
   let res;
@@ -694,7 +724,7 @@ const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || [])
 window.addEventListener('dragover', (e) => {
   if (!hasFiles(e)) return;
   e.preventDefault();
-  const ready = state.view !== 'reading';
+  const ready = !readLock;
   e.dataTransfer.dropEffect = ready ? 'copy' : 'none';
   frame.classList.toggle('is-over', ready);
 });
@@ -716,14 +746,12 @@ function summary(includeSerial) {
   let value = '';
   let label = '';
   let log = [];
-  let stem;
   if (usb) {
     const f = facts();
     const { r } = f;
-    const ranged = (v) => tr('report.range', { value: fmt(v), ...rangeOf(v) });
-    stem = r.model;
+    const ranged = (v) => tr('report.range', rangeOf(v));
     kicker = tr('result.kickerUsb', { name: r.model || tr('name.camera') });
-    rows.push([tr('report.camera'), r.model], [tr('report.firmware'), firmwareOf(r.firmware)]);
+    rows.push([tr('report.camera'), r.model], [tr('details.firmware'), firmwareOf(r.firmware)]);
     if (r.serialHint) rows.push([tr('report.serialLabel'), includeSerial ? tr('report.serialEnds', { digits: r.serialHint }) : tr('report.serialHidden')]);
     if (f.kind === 'unverified') {
       if (r.total != null) rows.push([tr('tile.higher'), fmt(r.total)]);
@@ -733,38 +761,36 @@ function summary(includeSerial) {
     } else {
       value = fmt(f.hero);
       label = tr(f.heroLabel);
-      if (f.fromPhoto) rows.push([tr('report.exactPhoto'), fmt(f.hero)], [tr('report.photoFile'), f.photoFile]);
+      // The photo's file name stays out of the report; its date is enough.
+      if (f.fromPhoto) rows.push([tr('report.exactPhoto'), fmt(f.hero)], [tr('report.taken'), f.photoDate]);
       if (f.rounded) {
-        if (r.total != null) rows.push([tr('report.usbTotal'), f.fromPhoto ? fmt(r.total) : ranged(r.total)]);
-        if (r.mechanical != null) rows.push([tr('report.usbMech'), ranged(r.mechanical)]);
+        if (r.total != null && !f.fromPhoto) rows.push([tr('result.totalRounded'), ranged(r.total)]);
+        if (r.mechanical != null) rows.push([tr('result.mechRounded'), ranged(r.mechanical)]);
       } else if (!f.fromPhoto) {
-        if (r.mechanical != null) rows.push([tr('result.mechanical'), fmt(r.mechanical)]);
         if (r.total != null) rows.push([tr('result.total'), fmt(r.total)]);
+        if (r.mechanical != null) rows.push([tr('result.mechanical'), fmt(r.mechanical)]);
       }
-      if (f.check === 'stale' || f.check === 'over') rows.push([tr('report.cardPhoto'), `${f.photoName}: ${fmt(f.photo.shutterCount)}`]);
-      if (f.cycles) rows.push([tr('report.rating'), tr('report.ratingValue', { cycles: fmt(f.cycles), pct: (f.wearRounded && f.wear / f.cycles >= 0.005 ? '≤ ' : '') + usedText(f.wear, f.cycles) })]);
-      if (f.check === 'match') notes.push(tr('check.match', { total: fmt(r.total) }));
-      if (f.check === 'stale' || f.check === 'over') notes.push(tr(`check.${f.check}`, { name: f.photoName, count: fmt(f.photo.shutterCount), total: fmt(r.total) }));
-      if (f.heroRounded) notes.push(tr('why.total', rangeOf(f.hero)));
+      if (f.check === 'stale' || f.check === 'over') rows.push([tr('report.cardPhoto'), fmt(f.photo.shutterCount)]);
+      if (f.cycles) rows.push([tr('tile.rating'), tr('report.ratingValue', { cycles: fmt(f.cycles), pct: usedText(f.wear, f.cycles, f.wearRounded) })]);
+      if (f.check === 'match') notes.push(tr('check.match'));
+      if (f.check === 'stale' || f.check === 'over') notes.push(tr(`check.${f.check}`, { count: fmt(f.photo.shutterCount) }));
       if (f.cycles) notes.push(tr(f.wearIsMech ? 'note.usedMech' : 'note.usedTotal'));
     }
     rows.push([tr('report.precision'), f.metaLabel]);
-    if (r.source) rows.push([tr('report.source'), tr('details.sourceUsb', { source: r.source })]);
+    if (r.source) rows.push([tr('details.source'), tr('details.sourceUsb', { source: r.source })]);
     rows.push([tr('report.readAt'), dateTime(state.readAt)]);
     log = r.log.map((e) => `${e.operation} ${e.code} -> ${e.response}`);
   } else {
     const p = state.photo;
     const cycles = ratingFor(p.model);
-    stem = p.model;
     kicker = tr('result.kickerPhoto', { name: p.model || tr('name.thisFile') });
     value = fmt(p.shutterCount);
-    label = tr('result.totalPhoto');
-    rows.push([tr('report.camera'), p.model], [tr('report.firmware'), p.firmware], [tr('result.totalPhoto'), value]);
-    if (cycles) rows.push([tr('report.rating'), tr('report.ratingValue', { cycles: fmt(cycles), pct: usedText(p.shutterCount, cycles) })]);
-    rows.push([tr('report.precision'), tr('meta.exact')], [tr('report.source'), p.fileType ? tr('details.sourcePhoto', { type: p.fileType }) : null], [tr('report.taken'), p.dateTimeOriginal]);
+    label = tr('result.total');
+    rows.push([tr('report.camera'), p.model], [tr('details.firmware'), p.firmware], [tr('result.total'), value]);
+    if (cycles) rows.push([tr('tile.rating'), tr('report.ratingValue', { cycles: fmt(cycles), pct: usedText(p.shutterCount, cycles) })]);
+    rows.push([tr('report.precision'), tr('meta.exact')], [tr('details.source'), p.fileType ? tr('details.sourcePhoto', { type: p.fileType }) : null], [tr('report.taken'), p.dateTimeOriginal]);
     notes.push(tr('note.photo', { counts: parserText(state.lang, 'counts', p.countsCode, p.counts) }));
   }
-  const day = new Date();
   return {
     heading: tr('report.heading'),
     kicker, value, label,
@@ -773,7 +799,6 @@ function summary(includeSerial) {
     logTitle: tr('report.commands'),
     log,
     footer: tr('report.footer'),
-    fileName: `rcount-${(stem || 'canon').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'canon'}-${day.getFullYear()}${pad2(day.getMonth() + 1)}${pad2(day.getDate())}`,
   };
 }
 
@@ -785,7 +810,9 @@ const currentSummary = () => summary(reportSerial.checked);
 function refreshReport() {
   if (!hasReport()) { if (report.open) report.close(); return; }
   $('report-serial-row').hidden = !(state.view === 'result' && state.reading.serialHint);
-  $('report-preview').value = reportText(currentSummary());
+  const preview = $('report-preview');
+  preview.value = reportText(currentSummary());
+  preview.scrollTop = 0;
 }
 function openReport() {
   if (!hasReport()) return;
@@ -796,39 +823,43 @@ function openReport() {
 }
 reportSerial.addEventListener('change', refreshReport);
 
-// No file-system plugin: the file is handed to the web view as a download.
-function download(blob, name) {
-  const a = $('download');
-  const url = URL.createObjectURL(blob);
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-  $('report-status').textContent = tr('report.saved', { name });
-}
-$('report-txt').addEventListener('click', () => {
-  const s = currentSummary();
-  download(new Blob([reportText(s)], { type: 'text/plain;charset=utf-8' }), `${s.fileName}.txt`);
-});
-$('report-png').addEventListener('click', async () => {
-  const s = currentSummary();
-  const blob = await reportPng(s);
-  if (blob) download(blob, `${s.fileName}.png`);
-});
+// The report leaves the app through the clipboard only. The app has no
+// file-system or download access, so it never claims to have saved a file.
 $('report-copy').addEventListener('click', () => copyText($('report-preview').value, $('report-status'), $('report-preview')));
+$('report-png').addEventListener('click', async () => {
+  const status = $('report-status');
+  try {
+    // The image is handed over as a promise so the clipboard call itself
+    // happens inside the click (WebKit requires that).
+    const image = reportPng(currentSummary()).then((blob) => blob || Promise.reject(new Error('no image')));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': image })]);
+    status.textContent = tr('report.imageCopied');
+  } catch {
+    status.textContent = tr('report.imageFailed');
+  }
+});
 
 // ---- dialogs ----
+// A dialog remembers what opened it. The buttons under the card are rebuilt
+// whenever the camera list changes, so focus goes back by action name when
+// the very element is gone.
+const openers = new WeakMap();
 function showDialog(d) {
-  if (d.showModal) d.showModal();
-  else d.setAttribute('open', '');
+  if (d.open) return;
+  const from = document.activeElement;
+  openers.set(d, from && from !== document.body ? { el: from, action: from.dataset.action } : null);
+  d.showModal();
 }
 for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('click', (e) => {
     // The close buttons, and a click on the backdrop (the dialog element itself).
-    if (e.target === d || e.target.closest('[data-close]')) {
-      if (d.close) d.close();
-      else d.removeAttribute('open');
-    }
+    if (e.target === d || e.target.closest('[data-close]')) d.close();
+  });
+  d.addEventListener('close', () => {
+    const from = openers.get(d);
+    if (!from) return;
+    const back = from.el.isConnected ? from.el : (from.action && actions.querySelector(`[data-action="${from.action}"]:not([disabled])`));
+    if (back) back.focus({ preventScroll: true });
   });
 }
 $('cameras-open').addEventListener('click', openCameras);

@@ -136,12 +136,15 @@ pub fn read(session: &mut dyn Session) -> Result<Reading, ReadError> {
 }
 
 /// SetEventMode(1) → GetEvent [→ RequestDevicePropValue → GetEvent] → SetEventMode(0).
+///
+/// Once SetEventMode(1) has been sent, SetEventMode(0) is always sent too:
+/// also when the first one was refused or its reply was lost, because the
+/// camera can have switched the mode on all the same.
 fn event_session(run: &mut Run, can_request: bool) -> Result<Vec<eos::PropValue>, TransportError> {
-    let on = run.send(Operation::eos_set_event_mode(true))?;
-    if !on.ok() {
-        return Ok(vec![]);
-    }
-    let result = (|| {
+    let result = run.send(Operation::eos_set_event_mode(true)).and_then(|on| {
+        if !on.ok() {
+            return Ok(vec![]);
+        }
         let mut values = eos::property_values(&run.send(Operation::eos_get_event())?.data);
         let have = |v: &[eos::PropValue]| v.iter().any(|p| p.code == prop::SHUTTER_COUNTER || p.code == prop::SHUTTER_RELEASE_COUNTER);
         if !have(&values) && can_request {
@@ -153,7 +156,7 @@ fn event_session(run: &mut Run, can_request: bool) -> Result<Vec<eos::PropValue>
             values.extend(eos::property_values(&run.send(Operation::eos_get_event())?.data));
         }
         Ok(values)
-    })();
+    });
     // Always restore, even after an error; a restore failure must not hide the first error.
     let restored = run.send(Operation::eos_set_event_mode(false));
     match (result, restored) {
@@ -262,6 +265,20 @@ mod tests {
         assert_eq!((r.total, r.mechanical), (Some(114_000), Some(96_000)));
         assert_eq!(r.precision, Some(Precision::Thousands));
         assert_eq!(f.sent, vec![0x1001, 0x9108, 0x9115, 0x9116, 0x9115]);
+    }
+
+    #[test]
+    fn switches_event_mode_off_even_when_switching_it_on_was_refused_or_unanswered() {
+        let ops = [0x1001, 0x9115, 0x9116];
+        // Refused: the camera may have applied it anyway.
+        let refused = Reply { code: 0x2019, data: vec![] };
+        let mut f = Fake { replies: VecDeque::from(vec![ok(device_info(&ops)), refused, ok(vec![])]), sent: vec![] };
+        assert!(read(&mut f).unwrap().reason.is_some());
+        assert_eq!(f.sent, vec![0x1001, 0x9115, 0x9115]);
+        // No answer at all (timeout or lost reply).
+        let mut f = Fake { replies: VecDeque::from(vec![ok(device_info(&ops))]), sent: vec![] };
+        assert!(read(&mut f).is_err());
+        assert_eq!(f.sent, vec![0x1001, 0x9115, 0x9115]);
     }
 
     #[test]

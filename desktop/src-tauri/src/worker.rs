@@ -320,6 +320,86 @@ mod tests {
         assert_eq!(probe.opened.load(Ordering::SeqCst), 0);
     }
 
+    /// A camera that answers every operation with random bytes, lies about
+    /// lengths and sometimes drops the connection.
+    struct Hostile {
+        noise: crate::ptp::tests::Noise,
+        sent: Vec<Operation>,
+        /// Whether the last SetEventMode that reached the camera was "on".
+        event_mode: bool,
+    }
+
+    impl Session for Hostile {
+        fn send(&mut self, o: &Operation) -> Result<Reply, TransportError> {
+            self.sent.push(o.clone());
+            assert!(self.sent.len() < 2_000, "the workflow does not stop");
+            if self.noise.below(40) == 0 {
+                return Err(if self.noise.below(2) == 0 { TransportError::Timeout } else { TransportError::Disconnected });
+            }
+            if o.code() == 0x9115 {
+                self.event_mode = o.params() == [1];
+            }
+            let code = if self.noise.below(8) == 0 { self.noise.next() as u16 } else { RC_OK };
+            let data = match (o.code(), self.noise.below(3)) {
+                // Mostly a camera that passes the first checks, to get further in.
+                (0x1001, 0 | 1) => self.noise.damage(&device_info(&[0x1001, 0x1004, 0x1007, 0x1008, 0x101B, 0x9108, 0x9115, 0x9116, 0x9127])),
+                (0x1008, 0 | 1) => {
+                    let name = ["A.CR3", "B.JPG", "C.HIF", "D.MP4", ""][self.noise.below(5)];
+                    let valid = crate::ptp::object_info::tests::dataset(self.noise.next() as u32, 0x3801, self.noise.next() as u32, name, "20261203T140509");
+                    self.noise.damage(&valid)
+                }
+                (0x1004 | 0x1007, 0 | 1) => {
+                    let n = self.noise.below(200) as u32;
+                    let mut d = n.to_le_bytes().to_vec();
+                    (0..n).for_each(|_| d.extend_from_slice(&(self.noise.next() as u32).to_le_bytes()));
+                    self.noise.damage(&d)
+                }
+                // More bytes than were asked for, or fewer.
+                (0x101B, _) => vec![0xA5; self.noise.below(o.params()[2] as usize + 16)],
+                _ => self.noise.bytes(400),
+            };
+            Ok(Reply { code, data })
+        }
+    }
+
+    /// The whole workflow against hostile replies: no panic, a bounded number
+    /// of operations, nothing outside the allowlist, range reads never larger
+    /// than asked, and event mode never left on while the camera still answers.
+    #[test]
+    fn the_workflow_survives_a_hostile_camera() {
+        for seed in 1..=3_000u64 {
+            let mut cam = Hostile { noise: crate::ptp::tests::Noise(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15)), sent: vec![], event_mode: false };
+            let reading = count::read(&mut cam);
+            let restore_failed = cam.sent.last().is_some_and(|o| o.code() == 0x9115 && o.params() == [0]);
+            // Left on only if the restore itself was sent last and got no answer.
+            assert!(!cam.event_mode || restore_failed, "seed {seed}: event mode left on");
+            if let Ok(reading) = reading {
+                assert!(reading.serial_hint.as_ref().is_none_or(|h| h.chars().count() == 4));
+                let lookup = photo::find_newest(&mut count::Run::new(&mut cam), &reading.operations);
+                if let Ok(photo::Lookup { target: Some(target), .. }) = lookup {
+                    let mut reader = Reader::new(target);
+                    for _ in 0..40 {
+                        let (offset, length) = match cam.noise.below(4) {
+                            0 => (cam.noise.next(), cam.noise.next()),
+                            1 => (u64::from(target.size).saturating_sub(cam.noise.below(64) as u64), cam.noise.below(4096) as u64),
+                            2 => (cam.noise.below(1 << 20) as u64, cam.noise.below(3 << 20) as u64),
+                            _ => (cam.noise.below(1 << 20) as u64, cam.noise.below(4096) as u64),
+                        };
+                        if let Ok(bytes) = reader.read(&mut cam, offset, length) {
+                            assert!(bytes.len() as u64 <= length.min(u64::from(target.size).saturating_sub(offset)));
+                        }
+                    }
+                }
+            }
+            const ALLOWED: [u16; 9] = [0x1001, 0x1004, 0x1007, 0x1008, 0x101B, 0x9108, 0x9115, 0x9116, 0x9127];
+            for o in &cam.sent {
+                assert!(ALLOWED.contains(&o.code()), "seed {seed}: 0x{:04X}", o.code());
+                assert!(o.code() != 0x101B || o.params()[2] <= crate::ptp::MAX_PARTIAL_BYTES);
+                assert!(o.code() != 0x9127 || [0xD1AC, 0xD167].contains(&o.params()[0]));
+            }
+        }
+    }
+
     fn wait_until(done: impl Fn() -> bool) {
         let deadline = Instant::now() + Duration::from_secs(5);
         while !done() {

@@ -44,11 +44,11 @@
     </section>
 
     <div class="actions" id="actions"></div>
-    <p class="photo-hint" id="photo-hint" data-i18n="photo.hint"></p>
+    <p class="photo-hint" data-i18n="photo.hint"></p>
     <input class="visually-hidden" id="file" type="file" accept=".cr3,.jpg,.jpeg,image/jpeg" tabindex="-1" aria-hidden="true">
     <p class="visually-hidden" id="announce" role="status" aria-live="polite"></p>
   </div>
-  <noscript><p class="noscript">RCount Desktop needs JavaScript.</p></noscript>
+  <noscript><p>RCount Desktop needs JavaScript.</p></noscript>
 </main>
 
 <footer class="foot">
@@ -65,13 +65,11 @@
     <span data-i18n="report.serial"></span>
   </label>
   <div class="sheet-actions">
-    <button type="button" class="button" id="report-txt" data-i18n="report.saveText"></button>
-    <button type="button" class="button button-quiet" id="report-png" data-i18n="report.savePng"></button>
-    <button type="button" class="button button-quiet" id="report-copy" data-i18n="report.copy"></button>
+    <button type="button" class="button" id="report-copy" data-i18n="report.copy" autofocus></button>
+    <button type="button" class="button button-quiet" id="report-png" data-i18n="report.copyImage"></button>
     <button type="button" class="button button-quiet" data-close data-i18n="common.close"></button>
   </div>
   <p class="sheet-status" id="report-status" role="status"></p>
-  <a class="visually-hidden" id="download" tabindex="-1" aria-hidden="true"></a>
 </dialog>
 
 <dialog class="sheet sheet-wide" id="cameras" aria-labelledby="cameras-h">
@@ -86,10 +84,10 @@
 </dialog>
 
 <dialog class="sheet" id="about" aria-labelledby="about-h">
-  <h2 id="about-h" data-i18n="about.title"></h2>
+  <h2 id="about-h" data-i18n="about.title" tabindex="-1" autofocus></h2>
   <p class="sheet-lead" data-i18n="about.lead"></p>
   <p class="sheet-fine" data-i18n="about.linksNote"></p>
-  <dl class="links" id="about-links"></dl>
+  <ul class="links" id="about-links"></ul>
   <p class="sheet-fine" data-i18n="about.legal"></p>
   <p class="sheet-fine" data-i18n="about.fonts"></p>
   <p class="sheet-status" id="about-status" role="status"></p>

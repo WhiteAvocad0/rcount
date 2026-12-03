@@ -22,7 +22,6 @@ pub mod op {
     pub const GET_OBJECT_INFO: u16 = 0x1008;
     pub const GET_PARTIAL_OBJECT: u16 = 0x101B;
     pub const EOS_GET_DEVICE_INFO_EX: u16 = 0x9108;
-    pub const EOS_SET_REMOTE_MODE: u16 = 0x9114;
     pub const EOS_SET_EVENT_MODE: u16 = 0x9115;
     pub const EOS_GET_EVENT: u16 = 0x9116;
     pub const EOS_REQUEST_DEVICE_PROP_VALUE: u16 = 0x9127;
@@ -41,6 +40,11 @@ const READABLE_PROPS: [u32; 2] = [prop::SHUTTER_COUNTER, prop::SHUTTER_RELEASE_C
 /// Most bytes one GetPartialObject may ask for. Larger ranges are read in
 /// several operations, so one reply stays small for every transport.
 pub const MAX_PARTIAL_BYTES: u32 = 1 << 20;
+
+/// Largest data phase a transport accepts for one reply: one full
+/// GetPartialObject, or a handle list for a very full card (4 bytes per
+/// object). A camera that announces or sends more is refused.
+pub const MAX_REPLY_BYTES: usize = MAX_PARTIAL_BYTES as usize;
 
 /// Whether the camera answers an operation with data. There is deliberately
 /// no variant for data sent *to* the camera.
@@ -108,9 +112,6 @@ impl Operation {
     pub fn eos_set_event_mode(on: bool) -> Self {
         Self { code: op::EOS_SET_EVENT_MODE, params: vec![on as u32], name: "EOS SetEventMode", data: DataPhase::None }
     }
-    pub fn eos_set_remote_mode(on: bool) -> Self {
-        Self { code: op::EOS_SET_REMOTE_MODE, params: vec![on as u32], name: "EOS SetRemoteMode", data: DataPhase::None }
-    }
     pub fn eos_get_event() -> Self {
         Self { code: op::EOS_GET_EVENT, params: vec![], name: "EOS GetEvent", data: DataPhase::In }
     }
@@ -154,7 +155,7 @@ impl Reply {
 /// Little-endian cursor over a PTP dataset. Every read is bounds-checked.
 pub struct Cursor<'a> {
     b: &'a [u8],
-    pub pos: usize,
+    pos: usize,
 }
 
 impl<'a> Cursor<'a> {
@@ -207,8 +208,124 @@ impl<'a> Cursor<'a> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    /// Fixed-seed xorshift64* generator for the hostile-input tests.
+    pub(crate) struct Noise(pub u64);
+
+    impl Noise {
+        pub fn next(&mut self) -> u64 {
+            self.0 ^= self.0 >> 12;
+            self.0 ^= self.0 << 25;
+            self.0 ^= self.0 >> 27;
+            self.0.wrapping_mul(0x2545_F491_4F6C_DD1D)
+        }
+        pub fn below(&mut self, n: usize) -> usize {
+            (self.next() % n.max(1) as u64) as usize
+        }
+        /// Up to `max` bytes. Half the time biased towards the values that
+        /// steer a parser: zeros, small counts, all-ones lengths.
+        pub fn bytes(&mut self, max: usize) -> Vec<u8> {
+            let biased = self.next() & 1 == 0;
+            (0..self.below(max + 1))
+                .map(|_| match (biased, self.below(8)) {
+                    (true, 0..=2) => 0,
+                    (true, 3) => 0xFF,
+                    (true, 4) => self.below(16) as u8,
+                    _ => self.next() as u8,
+                })
+                .collect()
+        }
+        /// A valid dataset damaged in a few places and possibly cut short.
+        pub fn damage(&mut self, valid: &[u8]) -> Vec<u8> {
+            let mut d = valid.to_vec();
+            for _ in 0..self.below(4) {
+                let at = self.below(d.len());
+                if let Some(b) = d.get_mut(at) {
+                    *b = self.next() as u8;
+                }
+            }
+            if self.next() & 3 == 0 {
+                d.truncate(self.below(d.len() + 1));
+            }
+            d
+        }
+    }
+
+    /// Every parser of camera data, fed random and damaged input. None may
+    /// panic (a panic aborts the release build), read out of bounds, loop
+    /// without end, or build something larger than its input allows.
+    #[test]
+    fn parsers_survive_hostile_input() {
+        let mut noise = Noise(0x5EED_CA9E_0BAD_F00D);
+        let object = object_info::tests::dataset(0x0002_0001, 0xB108, u32::MAX, "5R5A0421.CR3", "20261203T140509");
+        let mut device = vec![100, 0, 11, 0, 0, 0, 100, 0, 0, 0, 0];
+        for words in [&[0x1001u16, 0x9115, 0x9116][..], &[], &[0xD167], &[], &[]] {
+            device.extend_from_slice(&(words.len() as u32).to_le_bytes());
+            words.iter().for_each(|w| device.extend_from_slice(&w.to_le_bytes()));
+        }
+        for text in ["Canon Inc.", "Canon EOS R5", "3-2.2.1", "0000000003817"] {
+            let units: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
+            device.push(units.len() as u8);
+            units.iter().for_each(|u| device.extend_from_slice(&u.to_le_bytes()));
+        }
+        assert!(device_info::DeviceInfo::parse(&device).is_some() && object_info::ObjectInfo::parse(&object).is_some());
+        let mut events = vec![];
+        for (code, value) in [(prop::SHUTTER_COUNTER, 4usize), (prop::SHUTTER_RELEASE_COUNTER, 16)] {
+            events.extend_from_slice(&(12 + value as u32).to_le_bytes());
+            events.extend_from_slice(&eos::EVENT_PROP_VALUE_CHANGED.to_le_bytes());
+            events.extend_from_slice(&code.to_le_bytes());
+            events.extend(std::iter::repeat_n(7u8, value));
+        }
+        events.extend_from_slice(&[8, 0, 0, 0, 0, 0, 0, 0]);
+        let handles: Vec<u8> = [3u32, 1, 2, 3].iter().flat_map(|v| v.to_le_bytes()).collect();
+
+        for round in 0..60_000 {
+            let data = match round % 5 {
+                0 => noise.bytes(600),
+                1 => noise.damage(&device),
+                2 => noise.damage(&object),
+                3 => noise.damage(&events),
+                _ => noise.damage(&handles),
+            };
+            if let Some(info) = device_info::DeviceInfo::parse(&data) {
+                assert!(info.operations.len() + info.properties.len() <= data.len() / 2);
+                assert!(info.model.len() <= 255 * 3 && info.serial_hint().is_none_or(|h| h.chars().count() == 4));
+                let _ = (info.is_canon(), info.supports(op::EOS_GET_EVENT));
+            }
+            if let Some(info) = object_info::ObjectInfo::parse(&data) {
+                assert_eq!(info.capture_key().is_some(), info.captured_iso().is_some());
+                assert!(info.captured_iso().is_none_or(|iso| iso.len() == 19));
+                let _ = object_info::ImageKind::of(&info.filename, info.format);
+            }
+            if let Some(list) = object_info::handle_array(&data) {
+                assert!(list.len() <= data.len() / 4);
+            }
+            let values = eos::property_values(&data);
+            assert!(values.len() <= data.len() / 12);
+            assert!(values.iter().map(|v| v.value.len() + 12).sum::<usize>() <= data.len());
+            for v in &values {
+                assert_eq!(eos::words(&v.value).len(), v.value.len() / 4);
+            }
+            let mut cursor = Cursor::new(&data);
+            while cursor.remaining() > 0 {
+                let before = cursor.remaining();
+                let _ = match noise.below(6) {
+                    0 => cursor.u8().is_some(),
+                    1 => cursor.u16().is_some(),
+                    2 => cursor.u32().is_some(),
+                    3 => cursor.u16_array().is_some(),
+                    4 => cursor.u32_array().is_some(),
+                    _ => cursor.string().is_some(),
+                };
+                assert!(cursor.remaining() <= before);
+                if cursor.remaining() == before {
+                    break; // a refused read consumes nothing
+                }
+            }
+        }
+    }
 
     #[test]
     fn allowlist_refuses_other_properties() {
@@ -227,8 +344,6 @@ mod tests {
             Operation::eos_get_device_info_ex(),
             Operation::eos_set_event_mode(true),
             Operation::eos_set_event_mode(false),
-            Operation::eos_set_remote_mode(true),
-            Operation::eos_set_remote_mode(false),
             Operation::eos_get_event(),
             Operation::eos_request_prop(prop::SHUTTER_COUNTER).unwrap(),
             Operation::eos_request_prop(prop::SHUTTER_RELEASE_COUNTER).unwrap(),
@@ -240,14 +355,13 @@ mod tests {
         // (opcode, answers with data). Nothing that writes, deletes, captures,
         // formats or changes protection is in this table, and the constructors
         // cannot produce anything outside it whatever arguments they get.
-        const ALLOWED: [(u16, DataPhase); 10] = [
+        const ALLOWED: [(u16, DataPhase); 9] = [
             (0x1001, DataPhase::In),
             (0x1004, DataPhase::In),
             (0x1007, DataPhase::In),
             (0x1008, DataPhase::In),
             (0x101B, DataPhase::In),
             (0x9108, DataPhase::In),
-            (0x9114, DataPhase::None),
             (0x9115, DataPhase::None),
             (0x9116, DataPhase::In),
             (0x9127, DataPhase::None),
@@ -264,8 +378,8 @@ mod tests {
         // GetObject, GetThumb, DeleteObject, SendObjectInfo, SendObject,
         // InitiateCapture, FormatStore, SetObjectProtection, MoveObject,
         // CopyObject, SetDevicePropValue, EOS SetDevicePropValueEx, EOS
-        // RemoteRelease, EOS DeleteObject, EOS FormatStore.
-        for forbidden in [0x1009u16, 0x100A, 0x100B, 0x100C, 0x100D, 0x100E, 0x100F, 0x1012, 0x1019, 0x101A, 0x1016, 0x9110, 0x910F, 0x9105, 0x9106] {
+        // RemoteRelease, EOS DeleteObject, EOS FormatStore, EOS SetRemoteMode.
+        for forbidden in [0x1009u16, 0x100A, 0x100B, 0x100C, 0x100D, 0x100E, 0x100F, 0x1012, 0x1019, 0x101A, 0x1016, 0x9110, 0x910F, 0x9105, 0x9106, 0x9114] {
             assert!(built.iter().all(|o| o.code() != forbidden), "0x{forbidden:04X}");
         }
     }

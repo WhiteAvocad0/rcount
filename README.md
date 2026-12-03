@@ -4,6 +4,10 @@ Reads the **total shutter count** that Canon cameras write into the maker notes 
 
 This is the parser behind **<https://rcount.app>**, where it runs entirely in the browser: the photo is never uploaded. The repository holds the logic only (parser, reference implementation, research notes and tests), not the website.
 
+## RCount Desktop
+
+[`desktop/`](desktop/) holds **RCount Desktop**, a free app for macOS and Windows that reads the count from the camera itself over USB, and from the newest photo on its card where that gives the exact number. It is read-only towards the camera and never connects to the internet. It is a pre-release and its builds are unsigned: see [`desktop/README.md`](desktop/README.md) for what it reads, how to build it and how to run it.
+
 ## Supported cameras
 
 Tested against ExifTool on real sample files:

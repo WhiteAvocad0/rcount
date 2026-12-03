@@ -6,6 +6,9 @@
 //!
 //! ## `list_cameras()` -> `[{ id, name, usbVendorId, usbProductId }]`
 //!
+//! `id` is opaque and valid only while the app runs: pass it back to
+//! `read_camera`, do not store or show it. It never contains a serial number.
+//!
 //! ## `read_camera({ id })`
 //!
 //! ```text

@@ -124,7 +124,7 @@ a:hover { color: var(--link-hover); }
 
 .lang-switch { flex: none; display: flex; align-items: center; font-size: var(--fs-fine); font-weight: 500; color: #98A2B3; white-space: nowrap; }
 .lang-switch button, .bar-button {
-  min-height: 32px; padding: 0 var(--s2);
+  min-height: 40px; padding: 0 var(--s2);
   border: 0; border-radius: 6px; background: none; color: #D0D5DD;
   font-size: var(--fs-fine); font-weight: 500; cursor: pointer;
 }
@@ -202,7 +202,8 @@ main { flex: 1; min-height: 0; overflow: auto; display: flex; padding: var(--s6)
   padding: var(--s3) var(--s4); border-radius: var(--radius-tile); background: var(--bg);
   font-size: var(--fs-small); line-height: 1.45;
 }
-.step-n { flex: none; font-family: var(--font-display); font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.steps li span:last-child { text-wrap: pretty; }
+.step-n { flex: none; font-family: var(--font-display); font-weight: 600; color: var(--link); font-variant-numeric: tabular-nums; }
 .looking { margin-top: var(--s3); display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--fs-small); color: var(--ink-2); }
 .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
 
@@ -271,11 +272,16 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
 
 .tech { width: 100%; max-width: 34em; margin-top: var(--s2); font-size: var(--fs-small); text-align: left; }
 .tech summary {
-  width: fit-content; margin: 0 auto; padding: var(--s1) var(--s2);
+  width: fit-content; min-height: 40px; margin: -6px auto; padding: 0 var(--s2);
+  display: flex; align-items: center; gap: var(--s2);
   font-size: var(--fs-fine); font-weight: 500; color: var(--ink-2); cursor: pointer; border-radius: 6px;
 }
+/* The marker is drawn here: a flex summary loses the built-in one. */
+.tech summary::-webkit-details-marker { display: none; }
+.tech summary::before { content: ""; flex: none; border: solid transparent; border-width: 4px 0 4px 6px; border-left-color: currentColor; transition: transform .12s; }
+.tech[open] summary::before { transform: rotate(90deg); }
 .tech summary:hover { color: var(--ink); }
-.tech[open] summary { margin-bottom: var(--s2); }
+.tech[open] summary { margin-bottom: var(--s1); }
 .tech-h { margin-top: var(--s4); font-weight: 600; }
 .tech-note { margin-bottom: var(--s3); }
 .log { margin: var(--s2) 0; display: flex; flex-direction: column; gap: 2px; }
@@ -289,18 +295,20 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
 .tips li { padding-left: var(--s4); position: relative; }
 .tips li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 
-/* Addresses the app cannot open: text and a Copy button */
-.links { width: 100%; display: flex; flex-direction: column; gap: var(--s2); text-align: left; }
-.link-row dt { font-size: var(--fs-fine); font-weight: 600; }
-.link-row dd { display: flex; align-items: center; gap: var(--s2); }
-.url { min-width: 0; flex: 1; font-family: var(--font-mono); font-size: var(--fs-fine); line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+/* Addresses the app cannot open: a label, the address as text, a Copy button */
+.links { width: 100%; display: flex; flex-direction: column; gap: var(--s1); text-align: left; }
+.link-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s3); }
+.link-label { font-size: var(--fs-fine); font-weight: 600; line-height: 1.4; }
+.link-row .url { grid-column: 1; grid-row: 2; }
+.link-row .chip { grid-column: 2; grid-row: 1 / span 2; }
+.url { min-width: 0; font-family: var(--font-mono); font-size: var(--fs-fine); line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
 .chip {
-  flex: none; min-height: 30px; padding: 0 var(--s3);
+  min-height: 40px; padding: 0 var(--s4);
   border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
   font-size: var(--fs-fine); font-weight: 500; cursor: pointer;
 }
 .chip:hover { border-color: var(--ink); }
-.state > .links { max-width: 36em; margin-top: var(--s1); padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--radius-tile); }
+.state > .links { max-width: 36em; margin-top: var(--s1); padding: var(--s2) var(--s4); border: 1px solid var(--line); border-radius: var(--radius-tile); }
 
 /* Buttons */
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); }
@@ -322,7 +330,8 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
 .photo-hint { max-width: 46em; margin-top: calc(-1 * var(--s2)); font-size: var(--fs-fine); line-height: 1.5; color: var(--ink-3); text-align: center; text-wrap: balance; }
 /* With a result or an error on show, the "Choose a photo" button says enough. */
 .frame:is([data-view="result"], [data-view="photo"], [data-view="error"]) ~ .photo-hint { display: none; }
-.noscript { margin: auto; }
+/* While reading, a dropped photo is ignored, so the invitation steps aside. */
+.frame.is-busy ~ .photo-hint { visibility: hidden; }
 
 /* ---- Footer ---- */
 .foot {
@@ -333,7 +342,7 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
   font-size: 12px; line-height: 1.5; color: var(--ink-3);
 }
 
-/* ---- Dialogs: save report, about ---- */
+/* ---- Dialogs: copy report, supported cameras, about ---- */
 .sheet {
   width: min(560px, calc(100vw - 2 * var(--s6))); max-height: calc(100vh - 2 * var(--s6));
   padding: var(--s6); border: 0; border-radius: var(--radius-frame);
@@ -341,17 +350,18 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
   box-shadow: 0 24px 60px rgba(17, 20, 24, .25);
   overflow: auto;
 }
+.sheet > * { flex: none; }
 .sheet[open] { display: flex; flex-direction: column; gap: var(--s3); }
 .sheet::backdrop { background: rgba(17, 20, 24, .45); }
 .sheet h2 { font-size: var(--fs-h2); font-weight: 600; line-height: 1.25; }
 .sheet-lead { font-size: var(--fs-small); line-height: 1.55; color: var(--ink-2); }
 .sheet-fine { font-size: var(--fs-fine); line-height: 1.5; color: var(--ink-2); }
 .sheet-preview {
-  width: 100%; min-height: 11em; padding: var(--s3); resize: vertical;
+  width: 100%; flex: 1 1 auto; min-height: 9em; padding: var(--s3); resize: none;
   border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink);
   font-family: var(--font-mono); font-size: var(--fs-fine); line-height: 1.5; white-space: pre-wrap;
 }
-.check { display: flex; gap: var(--s2); align-items: center; min-height: 32px; font-size: var(--fs-small); cursor: pointer; }
+.check { display: flex; gap: var(--s2); align-items: center; min-height: 40px; font-size: var(--fs-small); cursor: pointer; }
 .check input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--ink); cursor: pointer; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .sheet-actions .button { min-height: 40px; padding: 0 var(--s4); font-size: var(--fs-small); }
@@ -372,17 +382,20 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
   .tech { margin-top: 0; }
 }
 @media (max-height: 640px) {
-  main { padding-top: var(--s3); padding-bottom: var(--s3); }
+  main { padding-top: var(--s2); padding-bottom: var(--s2); }
   .stage { gap: var(--s3); }
   .state { gap: 6px; }
-  .frame { padding-top: 28px; padding-bottom: var(--s4); }
-  .result-count { font-size: 56px; }
+  .frame { padding-top: var(--s6); padding-bottom: var(--s3); }
+  .foot { min-height: 34px; padding-top: var(--s1); padding-bottom: var(--s1); }
+  .result-count { font-size: 52px; }
   .tiles { margin: var(--s2) 0 var(--s1); }
   .tile { padding: var(--s2) var(--s4); }
   .tile dd { font-size: 20px; }
   .steps { margin-top: var(--s3); gap: var(--s2); }
   .steps li { padding: var(--s2) var(--s3); }
-  .callout { padding: var(--s2) var(--s3); }
+  .callout { padding: var(--s2) var(--s3); margin-top: 0; }
+  .result-label { font-size: var(--fs-body); }
+  .sheet { padding: var(--s5); gap: var(--s2); max-height: calc(100vh - 2 * var(--s4)); }
 }
 /* The smallest window: the count and its facts come before the friendly line. */
 @media (max-height: 600px) {
@@ -403,19 +416,23 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
 
 /* ---- supported cameras ---- */
 .sheet-wide { width: min(880px, calc(100vw - 2 * var(--s6))); }
-.cams-scroll { min-width: 0; }
+.cams-scroll { flex: 1 1 auto; min-height: 8em; overflow: auto; border-block: 1px solid var(--line); }
+.cams thead th { position: sticky; top: 0; background: var(--surface); }
 .cams { width: 100%; border-collapse: collapse; font-size: var(--fs-small); line-height: 1.4; }
 .cams th, .cams td { padding: var(--s2) var(--s3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--muted); }
 .cams thead th { font-size: var(--fs-fine); font-weight: 600; color: var(--ink-3); border-bottom-color: var(--line); }
-.cams tbody th[scope="row"] { font-weight: 600; }
+.cams tbody th[scope="row"] { width: 32%; font-weight: 600; }
 .cams .cam-group th { padding-top: var(--s5); font-size: var(--fs-fine); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); border-bottom: 0; }
 .cam-badge { display: inline-block; font-weight: 600; }
-.cam-note { font-weight: 400; color: var(--ink-3); }
+.cam-note { display: block; font-weight: 400; color: var(--ink-3); }
 .cam-exact { color: #067647; }
 .cam-rounded { color: #B54708; }
 .cam-none, .cam-unknown { color: var(--ink-3); }
-.link-button { margin-top: var(--s3); padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-small); font-weight: 600; color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-button { min-height: 40px; margin-top: var(--s1); margin-bottom: -10px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-small); font-weight: 600; color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link-button:hover { color: var(--link-hover); }
 .sheet h2:focus { outline: none; }
-.cams tbody th[scope="row"] { width: 32%; }
-@media (min-width: 800px) { .cam-badge { white-space: nowrap; } }
+@media (min-width: 800px) {
+  .cam-badge { white-space: nowrap; }
+  .cam-note { display: inline; }
+  .cam-note::before { content: " · "; }
+}
