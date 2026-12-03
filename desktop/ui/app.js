@@ -556,6 +556,8 @@ async function poll() {
   if (!cameras.some((c) => c.id === state.selectedId)) state.selectedId = cameras.length === 1 ? cameras[0].id : null;
   if (state.view === 'waiting' || state.view === 'found') state.view = idleView();
   render();
+  // Browser preview only: ?mock=…&auto=1 reads straight away, for screenshots.
+  if (backend.preview && state.view === 'found' && new URLSearchParams(location.search).has('auto')) readCamera();
 }
 
 async function readCamera() {
