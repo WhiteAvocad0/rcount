@@ -27,6 +27,7 @@
     <p class="lang-switch" role="group" aria-label="Language / 语言">
       <button type="button" data-set-lang="en" lang="en">EN</button><span aria-hidden="true">/</span><button type="button" data-set-lang="zh" lang="zh-Hans">中文</button>
     </p>
+    <button type="button" class="bar-button" id="cameras-open" data-i18n="cams.open"></button>
     <button type="button" class="bar-button" id="about-open" data-i18n="about.open"></button>
   </div>
 </header>
@@ -71,6 +72,17 @@
   </div>
   <p class="sheet-status" id="report-status" role="status"></p>
   <a class="visually-hidden" id="download" tabindex="-1" aria-hidden="true"></a>
+</dialog>
+
+<dialog class="sheet sheet-wide" id="cameras" aria-labelledby="cameras-h">
+  <h2 id="cameras-h" data-i18n="cams.title" tabindex="-1" autofocus></h2>
+  <p class="sheet-lead" data-i18n="cams.lead"></p>
+  <div class="cams-scroll" id="cameras-table"></div>
+  <p class="sheet-fine" data-i18n="cams.legend"></p>
+  <p class="sheet-fine" data-i18n="cams.service"></p>
+  <div class="sheet-actions">
+    <button type="button" class="button button-quiet" data-close data-i18n="common.close"></button>
+  </div>
 </dialog>
 
 <dialog class="sheet" id="about" aria-labelledby="about-h">

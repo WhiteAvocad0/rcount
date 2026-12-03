@@ -6,6 +6,7 @@ import { createBackend } from './backend.js';
 import { initialLang, rememberLang, t, parserText } from './i18n.js';
 import { funMessage, ratedCycles } from './messages.js';
 import { reportText, reportPng } from './report.js';
+import { CAMERA_GROUPS, supportRow } from './support.js';
 
 const LINKS = {
   repo: 'https://github.com/WhiteAvocad0/rcount',
@@ -232,7 +233,33 @@ function explainer() {
   const group = (key, vars) => h('div', null, h('dt', { text: tr(`${key}.h`) }), h('dd', { text: tr(key, vars) }));
   return h('details', { class: 'tech explain' },
     h('summary', { text: tr('explain.summary') }),
-    h('dl', { class: 'groups' }, group('explain.usb'), group('explain.photo', { models: names }), group('explain.rounded')));
+    h('dl', { class: 'groups' }, group('explain.usb'), group('explain.photo', { models: names }), group('explain.rounded')),
+    h('button', { type: 'button', class: 'link-button', text: tr('cams.seeAll'), onclick: openCameras }));
+}
+
+// ---- supported cameras ----
+function camerasTable() {
+  const badge = (cls, text, note) => h('span', { class: `cam-badge cam-${cls}` }, text, note ? h('span', { class: 'cam-note', text: ` · ${note}` }) : null);
+  const status = (tested) => tr(tested ? 'cams.tested' : 'cams.expected');
+  const table = h('table', { class: 'cams' },
+    h('thead', null, h('tr', null, ...['camera', 'usb', 'photo', 'best'].map((c) => h('th', { scope: 'col', text: tr(`cams.col.${c}`) })))));
+  for (const g of CAMERA_GROUPS) {
+    const body = h('tbody', null, h('tr', { class: 'cam-group' }, h('th', { scope: 'colgroup', colspan: '4', text: tr(`cams.group.${g.key}`) })));
+    for (const raw of g.rows) {
+      const r = supportRow(raw, models);
+      const usb = r.usb === 'none' ? badge('none', tr('cams.usb.none')) : badge(r.usb, tr(`cams.usb.${r.usb}`), status(r.usbTested));
+      const photo = r.photo === 'yes' ? badge('exact', tr('cams.photo.yes'), status(r.photoTested)) : badge(r.photo === 'no' ? 'none' : 'unknown', tr(`cams.photo.${r.photo}`));
+      body.append(h('tr', null,
+        h('th', { scope: 'row', text: r.labelKey ? tr(r.labelKey) : r.name }),
+        h('td', null, usb), h('td', null, photo), h('td', null, badge(r.best, tr(`cams.best.${r.best}`)))));
+    }
+    table.append(body);
+  }
+  return table;
+}
+function openCameras() {
+  $('cameras-table').replaceChildren(camerasTable());
+  showDialog($('cameras'));
 }
 
 function viewWaiting() {
@@ -804,6 +831,7 @@ for (const d of document.querySelectorAll('dialog')) {
     }
   });
 }
+$('cameras-open').addEventListener('click', openCameras);
 $('about-open').addEventListener('click', () => {
   $('about-status').textContent = '';
   showDialog($('about'));
@@ -817,6 +845,7 @@ for (const b of document.querySelectorAll('[data-set-lang]')) {
     renderStatic();
     render();
     refreshReport();
+    if ($('cameras').open) $('cameras-table').replaceChildren(camerasTable());
   });
 }
 
@@ -828,6 +857,8 @@ async function start() {
   if (backend.preview && ['en', 'zh'].includes(params.get('lang'))) state.lang = params.get('lang');
   renderStatic();
   render();
+  // Preview only: ?open=cameras shows the supported-cameras list.
+  if (backend.preview && params.get('open') === 'cameras') openCameras();
   await poll();
   setInterval(poll, POLL_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });

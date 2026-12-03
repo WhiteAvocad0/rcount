@@ -400,3 +400,22 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---- supported cameras ---- */
+.sheet-wide { width: min(880px, calc(100vw - 2 * var(--s6))); }
+.cams-scroll { min-width: 0; }
+.cams { width: 100%; border-collapse: collapse; font-size: var(--fs-small); line-height: 1.4; }
+.cams th, .cams td { padding: var(--s2) var(--s3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--muted); }
+.cams thead th { font-size: var(--fs-fine); font-weight: 600; color: var(--ink-3); border-bottom-color: var(--line); }
+.cams tbody th[scope="row"] { font-weight: 600; }
+.cams .cam-group th { padding-top: var(--s5); font-size: var(--fs-fine); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); border-bottom: 0; }
+.cam-badge { display: inline-block; font-weight: 600; }
+.cam-note { font-weight: 400; color: var(--ink-3); }
+.cam-exact { color: #067647; }
+.cam-rounded { color: #B54708; }
+.cam-none, .cam-unknown { color: var(--ink-3); }
+.link-button { margin-top: var(--s3); padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-small); font-weight: 600; color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-button:hover { color: var(--link-hover); }
+.sheet h2:focus { outline: none; }
+.cams tbody th[scope="row"] { width: 32%; }
+@media (min-width: 800px) { .cam-badge { white-space: nowrap; } }
