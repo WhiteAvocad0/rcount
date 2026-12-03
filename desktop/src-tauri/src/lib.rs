@@ -70,6 +70,7 @@
 //!
 //! Closes the session if one is open. Harmless when none is.
 
+mod links;
 pub mod count;
 pub mod photo;
 pub mod ptp;
@@ -154,11 +155,18 @@ async fn close_camera(worker: State<'_, Arc<Worker>>) -> Result<(), Failure> {
     tauri::async_runtime::spawn_blocking(move || worker.close_camera()).await.map_err(Failure::internal)
 }
 
+/// Opens one of RCount's own pages (by name, from a fixed list) in the
+/// default browser.
+#[tauri::command]
+async fn open_link(name: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || links::open(&name)).await.map_err(|e| e.to_string())?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .manage(Arc::new(Worker::spawn(transport::open, worker::IDLE_CLOSE)))
-        .invoke_handler(tauri::generate_handler![list_cameras, read_camera, read_photo_range, close_camera])
+        .invoke_handler(tauri::generate_handler![list_cameras, read_camera, read_photo_range, close_camera, open_link])
         .run(tauri::generate_context!())
         .expect("error while running RCount Desktop");
 }

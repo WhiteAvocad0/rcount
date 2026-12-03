@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window may call RCount's four read-only camera commands and nothing else: no core window, event, path, app, menu or tray permissions, and no file system, shell, HTTP, opener or updater plugins.",
+  "description": "The main window may call RCount's four read-only camera commands and open_link (which opens one of RCount's own pages, by name, in the default browser), and nothing else: no core window, event, path, app, menu or tray permissions, and no file system, shell, HTTP, opener or updater plugins.",
   "local": true,
   "windows": ["main"],
-  "permissions": ["allow-list-cameras", "allow-read-camera", "allow-read-photo-range", "allow-close-camera"]
+  "permissions": ["allow-list-cameras", "allow-read-camera", "allow-read-photo-range", "allow-close-camera", "allow-open-link"]
 }

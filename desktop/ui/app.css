@@ -342,6 +342,15 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
   font-size: 12px; line-height: 1.5; color: var(--ink-3);
 }
 
+/* Buy Me a Coffee: a small pill in the service's own yellow, as on rcount.app. */
+.coffee-button {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: #FFDD00; color: #111418; font: inherit; font-size: 12px; font-weight: 700;
+  cursor: pointer;
+}
+.coffee-button:hover { background: #F5D100; }
+
 /* ---- Dialogs: copy report, supported cameras, about ---- */
 .sheet {
   width: min(560px, calc(100vw - 2 * var(--s6))); max-height: calc(100vh - 2 * var(--s6));
@@ -436,3 +445,4 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
   .cam-note { display: inline; }
   .cam-note::before { content: " · "; }
 }
+.link-row .link-button { margin: 0; min-height: 32px; text-align: left; font-size: var(--fs-fine); }

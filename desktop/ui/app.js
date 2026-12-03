@@ -8,9 +8,11 @@ import { funMessage, ratedCycles } from './messages.js';
 import { reportText, reportPng } from './report.js';
 import { CAMERA_GROUPS, supportRow } from './support.js';
 
+// Names match the Rust side's fixed list (src-tauri/src/links.rs); the URLs
+// here are only shown as text and used by the browser preview.
 const LINKS = {
   repo: 'https://github.com/WhiteAvocad0/rcount',
-  support: 'https://buymeacoffee.com/whiteavocado',
+  coffee: 'https://buymeacoffee.com/whiteavocado',
   site: 'https://rcount.app',
   crosscheck: 'https://github.com/WhiteAvocad0/rcount/issues/new?template=cross-check.yml',
 };
@@ -169,14 +171,22 @@ async function copyText(text, statusEl, source) {
   }
 }
 
-// An address the app cannot open (no opener plugin, by design): selectable
-// text with a Copy button. The browser preview gets an ordinary link.
-function linkRow(label, url, statusEl) {
-  const address = backend && backend.preview
-    ? h('a', { class: 'url', href: url, target: '_blank', rel: 'noopener noreferrer', text: url })
-    : h('span', { class: 'url', text: url });
+// Opens one of RCount's own pages in the default browser. Only a name crosses
+// to the app; it maps names to a fixed list of URLs.
+async function openLink(name, statusEl) {
+  try {
+    await backend.openLink(name, LINKS[name]);
+  } catch {
+    if (statusEl) statusEl.textContent = tr('link.failed');
+  }
+}
+
+// A page label that opens in the browser, its address as selectable text, and Copy.
+function linkRow(label, name, statusEl) {
+  const url = LINKS[name];
+  const address = h('span', { class: 'url', text: url });
   return h('li', { class: 'link-row' },
-    h('span', { class: 'link-label', text: label }),
+    h('button', { type: 'button', class: 'link-button link-label', text: label, onclick: () => openLink(name, statusEl) }),
     address,
     h('button', { type: 'button', class: 'chip', text: tr('common.copy'), 'aria-label': `${tr('common.copy')}: ${label}`, onclick: () => copyText(url, statusEl, address) }));
 }
@@ -345,7 +355,7 @@ function viewResult() {
   ];
   const support = supportText(f);
   const status = h('p', { class: 'fine', role: 'status' });
-  const crosscheck = () => [h('ul', { class: 'links' }, linkRow(tr('unverified.link'), LINKS.crosscheck, status)), status];
+  const crosscheck = () => [h('ul', { class: 'links' }, linkRow(tr('unverified.link'), 'crosscheck', status)), status];
   const supportBlock = support ? [
     h('p', { class: 'callout', text: support }),
     f.support.status === 'unknown' ? crosscheck() : null,
@@ -519,10 +529,10 @@ function renderStatic() {
   for (const b of document.querySelectorAll('[data-set-lang]')) b.setAttribute('aria-pressed', String(b.dataset.setLang === state.lang));
   const status = $('about-status');
   $('about-links').replaceChildren(
-    linkRow(tr('about.link.repo'), LINKS.repo, status),
-    linkRow(tr('about.link.support'), LINKS.support, status),
-    linkRow(tr('about.link.site'), LINKS.site, status),
-    linkRow(tr('unverified.link'), LINKS.crosscheck, status));
+    linkRow(tr('about.link.repo'), 'repo', status),
+    linkRow(tr('about.link.support'), 'coffee', status),
+    linkRow(tr('about.link.site'), 'site', status),
+    linkRow(tr('unverified.link'), 'crosscheck', status));
 }
 
 let announced = '';
@@ -863,6 +873,7 @@ for (const d of document.querySelectorAll('dialog')) {
   });
 }
 $('cameras-open').addEventListener('click', openCameras);
+$('coffee').addEventListener('click', () => openLink('coffee'));
 $('about-open').addEventListener('click', () => {
   $('about-status').textContent = '';
   showDialog($('about'));

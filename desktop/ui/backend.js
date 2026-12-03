@@ -16,6 +16,8 @@ export async function createBackend() {
       readCamera: (id) => invoke('read_camera', { id }),
       readPhotoRange: (offset, length) => invoke('read_photo_range', { offset, length }),
       closeCamera: () => invoke('close_camera'),
+      // Opens one of RCount's own pages by name (coffee, repo, site, crosscheck).
+      openLink: (name) => invoke('open_link', { name }),
     };
   }
   // No Tauri. Canned data is for the browser preview only (README-preview.md):
@@ -26,8 +28,8 @@ export async function createBackend() {
   const local = location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname);
   if (mock && local) {
     const { createMock } = await import('./mock.js');
-    return { preview: true, ...createMock(mock) };
+    return { preview: true, openLink: async (name, url) => { window.open(url, '_blank', 'noopener'); }, ...createMock(mock) };
   }
   const unavailable = async () => { throw new Error('the app could not reach its camera backend'); };
-  return { preview: false, listCameras: unavailable, readCamera: unavailable, readPhotoRange: unavailable, closeCamera: async () => {} };
+  return { preview: false, listCameras: unavailable, readCamera: unavailable, readPhotoRange: unavailable, closeCamera: async () => {}, openLink: unavailable };
 }
