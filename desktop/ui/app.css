@@ -342,12 +342,13 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
   font-size: 12px; line-height: 1.5; color: var(--ink-3);
 }
 
-/* Buy Me a Coffee: a small pill in the service's own yellow, as on rcount.app. */
+/* Buy Me a Coffee: a pill in the service's own yellow, as on rcount.app. Shown
+   beside the result buttons, the same height as them. */
 .coffee-button {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px;
-  background: #FFDD00; color: #111418; font: inherit; font-size: 12px; font-weight: 700;
-  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 20px; border: 1.5px solid #FFDD00; border-radius: 999px;
+  background: #FFDD00; color: #111418; font: 700 15px/1.2 var(--font-body);
+  cursor: pointer; white-space: nowrap;
 }
 .coffee-button:hover { background: #F5D100; }
 

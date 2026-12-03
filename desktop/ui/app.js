@@ -340,6 +340,9 @@ function viewPhotoBusy() {
   };
 }
 
+// Buy Me a Coffee: offered only once a count is on screen, beside the photo button.
+const coffeeAction = () => ['coffee', `☕ ${tr('action.coffee')}`, () => openLink('coffee'), 'coffee'];
+
 function viewResult() {
   const f = facts();
   const { r, kind } = f;
@@ -352,6 +355,7 @@ function viewResult() {
     selected() ? ['read', tr('action.again'), readCamera, 'primary'] : ['back', tr('action.back'), () => go(idleView()), 'primary'],
     save ? ['save', tr('action.save'), openReport, 'quiet'] : null,
     ['photo', tr('action.photo'), choosePhoto, 'quiet'],
+    save ? coffeeAction() : null,
   ];
   const support = supportText(f);
   const status = h('p', { class: 'fine', role: 'status' });
@@ -476,7 +480,7 @@ function viewPhoto() {
       h('p', { class: 'result-note', text: tr('note.photo', { counts: parserText(state.lang, 'counts', p.countsCode, p.counts) }) + (p.confidence === 'medium' ? tr('note.photoMedium') : '') }),
       techDetails(rows, null, cycles ? tr('note.usedTotal') : null),
     ],
-    actions: [['photo', tr('action.photoAgain'), choosePhoto, 'primary'], ['save', tr('action.save'), openReport, 'quiet'], back],
+    actions: [['photo', tr('action.photoAgain'), choosePhoto, 'primary'], ['save', tr('action.save'), openReport, 'quiet'], back, coffeeAction()],
   };
 }
 
@@ -547,7 +551,7 @@ function render({ focus = false } = {}) {
   if (open && view.querySelector('details.tech')) view.querySelector('details.tech').open = true;
   actions.replaceChildren(...v.actions.filter(Boolean).map(([id, label, run, style]) => h('button', {
     type: 'button', 'data-action': id, text: label, disabled: style === 'disabled',
-    class: style === 'quiet' ? 'button button-quiet' : 'button', onclick: run,
+    class: style === 'quiet' ? 'button button-quiet' : style === 'coffee' ? 'coffee-button' : 'button', onclick: run,
   })));
   renderPill();
 
@@ -873,7 +877,6 @@ for (const d of document.querySelectorAll('dialog')) {
   });
 }
 $('cameras-open').addEventListener('click', openCameras);
-$('coffee').addEventListener('click', () => openLink('coffee'));
 $('about-open').addEventListener('click', () => {
   $('about-status').textContent = '';
   showDialog($('about'));
