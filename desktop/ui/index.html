@@ -1,1 +1,89 @@
-<!doctype html><title>RCount Desktop</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- RCount Desktop. Nothing here may talk to a server: the only channel out of
+     this page is Tauri's IPC to the read-only camera commands. The content
+     security policy is set in src-tauri/tauri.conf.json (script-src 'self',
+     style-src 'self'), so there is no inline script or style in this file. -->
+<meta name="color-scheme" content="light">
+<title>RCount Desktop</title>
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="bar">
+  <h1 class="brand" aria-label="RCount Desktop">
+    <span class="wm-r" aria-hidden="true">R</span><span class="rec-dot" aria-hidden="true"></span><span class="wm-count" aria-hidden="true">count</span>
+    <span class="badge" aria-hidden="true">DESKTOP</span>
+  </h1>
+  <div class="bar-right">
+    <p class="pill" id="pill" data-tone="idle" role="status">
+      <span class="pill-dot" aria-hidden="true"></span><span class="pill-text" id="pill-text"></span>
+    </p>
+    <p class="lang-switch" role="group" aria-label="Language / 语言">
+      <button type="button" data-set-lang="en" lang="en">EN</button><span aria-hidden="true">/</span><button type="button" data-set-lang="zh" lang="zh-Hans">中文</button>
+    </p>
+    <button type="button" class="bar-button" id="about-open" data-i18n="about.open"></button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="stage">
+    <section class="frame" id="frame" data-view="waiting" aria-labelledby="view-title">
+      <span class="corner tl" aria-hidden="true"></span>
+      <span class="corner tr" aria-hidden="true"></span>
+      <span class="corner bl" aria-hidden="true"></span>
+      <span class="corner br" aria-hidden="true"></span>
+      <div class="state" id="view"></div>
+      <p class="drop-veil" aria-hidden="true" data-i18n="photo.dropNow"></p>
+    </section>
+
+    <div class="actions" id="actions"></div>
+    <p class="photo-hint" id="photo-hint" data-i18n="photo.hint"></p>
+    <input class="visually-hidden" id="file" type="file" accept=".cr3,.jpg,.jpeg,image/jpeg" tabindex="-1" aria-hidden="true">
+    <p class="visually-hidden" id="announce" role="status" aria-live="polite"></p>
+  </div>
+  <noscript><p class="noscript">RCount Desktop needs JavaScript.</p></noscript>
+</main>
+
+<footer class="foot">
+  <span data-i18n="foot.free"></span>
+  <span data-i18n="foot.readonly"></span>
+</footer>
+
+<dialog class="sheet" id="report" aria-labelledby="report-h">
+  <h2 id="report-h" data-i18n="report.title"></h2>
+  <p class="sheet-lead" data-i18n="report.lead"></p>
+  <textarea class="sheet-preview" id="report-preview" rows="12" readonly aria-labelledby="report-h"></textarea>
+  <label class="check" id="report-serial-row">
+    <input type="checkbox" id="report-serial">
+    <span data-i18n="report.serial"></span>
+  </label>
+  <div class="sheet-actions">
+    <button type="button" class="button" id="report-txt" data-i18n="report.saveText"></button>
+    <button type="button" class="button button-quiet" id="report-png" data-i18n="report.savePng"></button>
+    <button type="button" class="button button-quiet" id="report-copy" data-i18n="report.copy"></button>
+    <button type="button" class="button button-quiet" data-close data-i18n="common.close"></button>
+  </div>
+  <p class="sheet-status" id="report-status" role="status"></p>
+  <a class="visually-hidden" id="download" tabindex="-1" aria-hidden="true"></a>
+</dialog>
+
+<dialog class="sheet" id="about" aria-labelledby="about-h">
+  <h2 id="about-h" data-i18n="about.title"></h2>
+  <p class="sheet-lead" data-i18n="about.lead"></p>
+  <p class="sheet-fine" data-i18n="about.linksNote"></p>
+  <dl class="links" id="about-links"></dl>
+  <p class="sheet-fine" data-i18n="about.legal"></p>
+  <p class="sheet-fine" data-i18n="about.fonts"></p>
+  <p class="sheet-status" id="about-status" role="status"></p>
+  <div class="sheet-actions">
+    <button type="button" class="button button-quiet" data-close data-i18n="common.close"></button>
+  </div>
+</dialog>
+</body>
+</html>

@@ -96,3 +96,28 @@ export function supportedModels() {
 export function testedModels() {
   return supportedModels().filter((m) => m.tested);
 }
+
+// USB/PTP product names spell some models out ("EOS R6 Mark II") where the
+// photo's Exif Model uses Canon's short form ("EOS R6m2"). Map to the Exif form.
+const USB_ALIASES = [
+  [/\bEOS R6 Mark II$/, 'EOS R6m2'],
+  [/\bEOS R6 Mark III$/, 'EOS R6m3'],
+  [/\bEOS R5 Mark II$/, 'EOS R5m2'],
+  [/\bEOS R8 Mark II$/, 'EOS R8m2'],
+];
+
+/**
+ * Whether this model's photos carry the exact shutter count.
+ * status 'yes': the parser reads it (tested says whether real files confirmed it);
+ * 'no': documented as absent (code/reason say why); 'unknown': no information.
+ * Accepts an Exif Model or a USB product name such as "Canon EOS R6 Mark II".
+ */
+export function photoCountSupport(model) {
+  let m = String(model || '').trim();
+  for (const [re, to] of USB_ALIASES) m = m.replace(re, to);
+  const t = TABLES.find((x) => x.model.test(m));
+  if (t) return { status: 'yes', table: t.table, tested: t.tested === true, confidence: t.confidence };
+  const n = NO_COUNT.find((x) => x.model.test(m));
+  if (n) return { status: 'no', code: n.code, reason: n.reason };
+  return { status: 'unknown' };
+}

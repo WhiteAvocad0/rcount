@@ -37,7 +37,7 @@ pub fn property_values(data: &[u8]) -> Vec<PropValue> {
 
 /// Little-endian u32 words of a property value (trailing partial word dropped).
 pub fn words(value: &[u8]) -> Vec<u32> {
-    value.chunks_exact(4).map(|w| u32::from_le_bytes([w[0], w[1], w[2], w[3]])).collect()
+    value.as_chunks::<4>().0.iter().map(|w| u32::from_le_bytes(*w)).collect()
 }
 
 #[cfg(test)]

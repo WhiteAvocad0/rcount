@@ -7,7 +7,7 @@
   "private": true,
   "exports": "./parser/index.js",
   "scripts": {
-    "test": "node tests/synthetic_jpeg.mjs && node tests/fuzz_parser.mjs && node tests/run_parser.mjs"
+    "test": "node tests/photo_support.mjs && node tests/synthetic_jpeg.mjs && node tests/fuzz_parser.mjs && node tests/run_parser.mjs"
   },
   "engines": { "node": ">=18" }
 }

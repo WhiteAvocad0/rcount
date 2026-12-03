@@ -36,6 +36,10 @@ pub struct Reading {
     pub reason: Option<String>,
     /// Every operation sent, in order, with its response code.
     pub log: Vec<LogEntry>,
+    /// Operation codes the camera advertises (DeviceInfo), for later steps of
+    /// the same session. Not part of the report.
+    #[serde(skip)]
+    pub operations: Vec<u16>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -57,13 +61,18 @@ pub enum ReadError {
     NotCanon,
 }
 
-struct Run<'a> {
+/// A session that records every operation it sends, for the report.
+pub struct Run<'a> {
     s: &'a mut dyn Session,
-    log: Vec<LogEntry>,
+    pub log: Vec<LogEntry>,
 }
 
-impl Run<'_> {
-    fn send(&mut self, o: Operation) -> Result<Reply, TransportError> {
+impl<'a> Run<'a> {
+    pub fn new(s: &'a mut dyn Session) -> Self {
+        Self { s, log: Vec::new() }
+    }
+
+    pub fn send(&mut self, o: Operation) -> Result<Reply, TransportError> {
         let r = self.s.send(&o);
         let response = match &r {
             Ok(r) => format!("0x{:04X}", r.code),
@@ -81,7 +90,7 @@ impl Run<'_> {
 
 /// Reads the counters. Event mode is always switched back off before returning.
 pub fn read(session: &mut dyn Session) -> Result<Reading, ReadError> {
-    let mut run = Run { s: session, log: Vec::new() };
+    let mut run = Run::new(session);
     let info_reply = run.send(Operation::get_device_info())?;
     let info = info_reply.ok().then(|| DeviceInfo::parse(&info_reply.data)).flatten().ok_or(ReadError::NoDeviceInfo)?;
     if !info.is_canon() {
@@ -99,6 +108,7 @@ pub fn read(session: &mut dyn Session) -> Result<Reading, ReadError> {
         raw_words: vec![],
         reason: None,
         log: vec![],
+        operations: info.operations.clone(),
     };
 
     if !(info.supports(op::EOS_SET_EVENT_MODE) && info.supports(op::EOS_GET_EVENT)) {
@@ -168,12 +178,14 @@ fn interpret(reading: &mut Reading, values: &[eos::PropValue]) {
         let w = eos::words(&p.value);
         reading.source = Some("0xD167".into());
         reading.raw_words = w.clone();
-        // R8 sample: [16, 1, a, b]. Which of a/b is total vs mechanical is not
-        // yet verified on a real camera, so keep both visible as Unverified.
+        // Layout [16 (byte size), 1, mechanical, total]. Verified on an EOS R5
+        // (firmware 2.2.1, 3 Dec 2026): [16, 1, 96000, 114000] against an
+        // in-menu 95,5xx mechanical / 113,3xx total, i.e. both rounded up to
+        // the next 1,000. The R8 sample in libgphoto2 has the same shape.
         if w.len() >= 4 && w[0] as usize == p.value.len() {
-            reading.total = Some(w[2].max(w[3]));
-            reading.mechanical = Some(w[2].min(w[3]));
-            reading.precision = Some(if w[2] % 1000 == 0 && w[3] % 1000 == 0 {
+            reading.mechanical = Some(w[2]);
+            reading.total = Some(w[3]);
+            reading.precision = Some(if w[2].is_multiple_of(1000) && w[3].is_multiple_of(1000) {
                 Precision::Thousands
             } else {
                 Precision::Unverified
