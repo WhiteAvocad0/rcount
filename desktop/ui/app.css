@@ -351,6 +351,7 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
   cursor: pointer; white-space: nowrap;
 }
 .coffee-button:hover { background: #F5D100; }
+.coffee-icon { width: 18px; height: 18px; margin-right: 8px; flex: none; }
 
 /* ---- Dialogs: copy report, supported cameras, about ---- */
 .sheet {

@@ -341,7 +341,7 @@ function viewPhotoBusy() {
 }
 
 // Buy Me a Coffee: offered only once a count is on screen, beside the photo button.
-const coffeeAction = () => ['coffee', `☕ ${tr('action.coffee')}`, () => openLink('coffee'), 'coffee'];
+const coffeeAction = () => ['coffee', tr('action.coffee'), () => openLink('coffee'), 'coffee'];
 
 function viewResult() {
   const f = facts();
@@ -549,10 +549,15 @@ function render({ focus = false } = {}) {
   frame.classList.toggle('is-busy', state.view === 'reading' || state.view === 'photoBusy');
   view.replaceChildren(...v.body.flat(Infinity).filter(Boolean));
   if (open && view.querySelector('details.tech')) view.querySelector('details.tech').open = true;
-  actions.replaceChildren(...v.actions.filter(Boolean).map(([id, label, run, style]) => h('button', {
-    type: 'button', 'data-action': id, text: label, disabled: style === 'disabled',
-    class: style === 'quiet' ? 'button button-quiet' : style === 'coffee' ? 'coffee-button' : 'button', onclick: run,
-  })));
+  actions.replaceChildren(...v.actions.filter(Boolean).map(([id, label, run, style]) => {
+    const b = h('button', {
+      type: 'button', 'data-action': id, text: label, disabled: style === 'disabled',
+      class: style === 'quiet' ? 'button button-quiet' : style === 'coffee' ? 'coffee-button' : 'button', onclick: run,
+    });
+    // A drawn cup, not the ☕ emoji: Windows' button font has no colour emoji.
+    if (style === 'coffee') b.prepend(h('img', { src: 'coffee.svg', alt: '', class: 'coffee-icon', width: '18', height: '18' }));
+    return b;
+  }));
   renderPill();
 
   const target = focus ? actions.querySelector('button:not([disabled])') : (held && actions.querySelector(`[data-action="${held}"]`));
