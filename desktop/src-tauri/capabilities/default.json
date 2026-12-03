@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "RCount Desktop needs only its own commands. No file system, shell, HTTP or opener plugins.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

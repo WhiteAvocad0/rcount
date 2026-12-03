@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "RCount Desktop",
+  "version": "0.1.0",
+  "identifier": "app.rcount.desktop",
+  "build": {
+    "frontendDist": "../ui",
+    "beforeBuildCommand": "node scripts/copy-parser.mjs",
+    "beforeDevCommand": "node scripts/copy-parser.mjs"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "RCount Desktop",
+        "width": 1040,
+        "height": 720,
+        "minWidth": 720,
+        "minHeight": 560,
+        "theme": "Light"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "nsis", "msi"],
+    "category": "Photography",
+    "shortDescription": "Canon shutter count over USB",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "macOS": { "minimumSystemVersion": "11.0" }
+  }
+}
