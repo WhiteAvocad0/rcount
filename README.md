@@ -6,9 +6,9 @@ This is the parser behind **<https://rcount.app>**, where it runs entirely in th
 
 ## RCount Desktop
 
-**RCount Desktop** reads the count straight from your camera over USB. It is a free Mac app in [`desktop/`](desktop/), and a Windows version is in testing.
+**RCount Desktop** reads the count straight from your camera over USB. It is a free app for Mac and Windows, in [`desktop/`](desktop/).
 
-**[Download for Mac](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-mac.dmg)** (macOS 11 or later, Apple silicon and Intel, about 3 MB) · [release notes](https://github.com/WhiteAvocad0/rcount/releases/latest)
+**[Download for Mac](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-mac.dmg)** (macOS 11 or later, Apple silicon and Intel) · **[Download for Windows](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-windows.exe)** (Windows 10 or 11, 64-bit) · [release notes](https://github.com/WhiteAvocad0/rcount/releases/latest)
 
 <p align="center">
   <img src="docs/screenshots/desktop-result.png" alt="RCount Desktop showing an EOS R5 with a total shutter count of 113,361, read from the newest photo and matching the camera's counter" width="720">
@@ -19,7 +19,7 @@ This is the parser behind **<https://rcount.app>**, where it runs entirely in th
 - **Works for cameras whose photos have no count**, such as the EOS R5 Mark II, R1 and R6 Mark III, in steps of 1,000.
 - **Read-only and offline.** It sends only read commands, never changes the camera or the card, and never connects to the internet.
 
-The app isn't signed by Apple yet. The first time you open it, go to **System Settings → Privacy & Security** and click **Open Anyway**. Details, the full camera list and build instructions are in [`desktop/README.md`](desktop/README.md).
+The apps aren't code-signed yet. On a Mac, the first time you open it, go to **System Settings → Privacy & Security** and click **Open Anyway**. On Windows, if SmartScreen appears, click **More info → Run anyway**. Details, the full camera list and build instructions are in [`desktop/README.md`](desktop/README.md).
 
 ## Supported cameras
 

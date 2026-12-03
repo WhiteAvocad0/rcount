@@ -9,7 +9,7 @@ Add two languages: **English (United States)** and **Chinese (Simplified)**.
 |---|---|
 | Category | Photo & video |
 | Subcategory | (none) |
-| Privacy policy URL | https://rcount.app/privacy.html#desktop-h |
+| Privacy policy URL | https://rcount.app/privacy#desktop-h |
 | Website | https://rcount.app |
 | Support contact info | https://github.com/WhiteAvocad0/rcount/issues |
 | Price | Free |

@@ -2,15 +2,15 @@
 
 A free, open-source (MIT) app that reads a Canon camera's shutter count over USB. Plug the camera in, switch it on, and press **Read shutter count**. It is the desktop companion of <https://rcount.app> and shares its photo parser (`../parser`).
 
-**[Download for Mac](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-mac.dmg)** · macOS 11 or later, Apple silicon and Intel, about 3 MB · [all releases](https://github.com/WhiteAvocad0/rcount/releases)
+**[Download for Mac](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-mac.dmg)** (macOS 11 or later, Apple silicon and Intel) · **[Download for Windows](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-windows.exe)** (Windows 10 or 11, 64-bit) · [all releases](https://github.com/WhiteAvocad0/rcount/releases)
 
-Status: version 0.1.0. The Mac build is released; the Windows build is in testing. Builds are **unsigned** (see [Running an unsigned build](#running-an-unsigned-build)).
+Status: version 1.0.0, released for Mac and Windows; a Microsoft Store version is on its way. Builds are **unsigned** (see [Running an unsigned build](#running-an-unsigned-build)).
 
 | Connect | Ready | Result |
 |---|---|---|
 | ![Waiting for a camera, with the four connection steps](../docs/screenshots/desktop-connect.png) | ![An EOS R5 connected and ready to read](../docs/screenshots/desktop-ready.png) | ![A total shutter count of 113,361 read from the newest photo, matching the camera's counter](../docs/screenshots/desktop-result.png) |
 
-Tested on an EOS R5 (firmware 2.2.1): over USB the camera reported 114,000 total and 96,000 mechanical, and the newest photo on the card gave the exact total, 113,361.
+Tested on an EOS R5 (firmware 2.2.1), on a Mac and on a Windows PC: over USB the camera reported 114,000 total and 96,000 mechanical, and the newest photo on the card gave the exact total, 113,361.
 
 ## What it reads
 
