@@ -69,6 +69,19 @@
 //! ## `close_camera()` -> `null`
 //!
 //! Closes the session if one is open. Harmless when none is.
+//!
+//! ## `app_info()` -> `{ version, os, arch, osVersion? }`
+//!
+//! What a problem report says about the app and the computer: the app's
+//! version, `os` ("macos" or "windows"), `arch` ("aarch64", "x86_64") and, on
+//! macOS, the system's own version text. It reads nothing from a camera and
+//! nothing that names the user or the computer.
+//!
+//! ## `open_link({ name })` -> `null`
+//!
+//! Opens one of RCount's own pages in the default browser. `name` is one of
+//! the names in links.rs (`coffee`, `repo`, `site`, `crosscheck`, `problem`);
+//! the webview can never pass a URL.
 
 mod links;
 pub mod count;
@@ -162,11 +175,36 @@ async fn open_link(name: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || links::open(&name)).await.map_err(|e| e.to_string())?
 }
 
+/// The app and the computer it runs on, for a problem report the user copies.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AppInfo {
+    version: &'static str,
+    os: &'static str,
+    arch: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    os_version: Option<String>,
+}
+
+/// The system's version as it describes itself ("Version 15.1 (Build 24B83)").
+/// Windows is left out: the web view's user agent already carries its version.
+fn os_version() -> Option<String> {
+    #[cfg(target_os = "macos")]
+    return Some(objc2_foundation::NSProcessInfo::processInfo().operatingSystemVersionString().to_string());
+    #[cfg(not(target_os = "macos"))]
+    None
+}
+
+#[tauri::command]
+fn app_info() -> AppInfo {
+    AppInfo { version: env!("CARGO_PKG_VERSION"), os: std::env::consts::OS, arch: std::env::consts::ARCH, os_version: os_version() }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .manage(Arc::new(Worker::spawn(transport::open, worker::IDLE_CLOSE)))
-        .invoke_handler(tauri::generate_handler![list_cameras, read_camera, read_photo_range, close_camera, open_link])
+        .invoke_handler(tauri::generate_handler![list_cameras, read_camera, read_photo_range, close_camera, open_link, app_info])
         .run(tauri::generate_context!())
         .expect("error while running RCount Desktop");
 }
@@ -185,5 +223,26 @@ mod tests {
         assert_eq!(nested.kind, "disconnected");
         assert_eq!(Failure::of(photo::PhotoError::NoPhotoOpen).kind, "noPhotoOpen");
         assert_eq!(Failure::of(count::ReadError::NotCanon).kind, "notCanon");
+    }
+
+    #[test]
+    fn app_info_names_the_version_and_the_system() {
+        let info = serde_json::to_value(app_info()).unwrap();
+        assert_eq!(info["version"], env!("CARGO_PKG_VERSION"));
+        assert!(info["version"].as_str().unwrap().split('.').count() == 3);
+        assert!(!info["arch"].as_str().unwrap().is_empty());
+        #[cfg(target_os = "macos")]
+        {
+            assert_eq!(info["os"], "macos");
+            assert!(info["osVersion"].as_str().unwrap().chars().any(|c| c.is_ascii_digit()));
+        }
+        #[cfg(windows)]
+        {
+            assert_eq!(info["os"], "windows");
+            assert!(info.get("osVersion").is_none());
+        }
+        // Only these fields: nothing that names the user or the computer.
+        let keys: Vec<&str> = info.as_object().unwrap().keys().map(String::as_str).collect();
+        assert!(keys.iter().all(|k| ["version", "os", "arch", "osVersion"].contains(k)));
     }
 }

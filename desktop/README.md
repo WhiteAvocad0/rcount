@@ -4,7 +4,7 @@ A free, open-source (MIT) app that reads a Canon camera's shutter count over USB
 
 **[Download for Mac](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-mac.dmg)** (macOS 11 or later, Apple silicon and Intel) · **[Download for Windows](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-windows.exe)** (Windows 10 or 11, 64-bit) · [all releases](https://github.com/WhiteAvocad0/rcount/releases)
 
-Status: version 1.0.0, released for Mac and Windows; a Microsoft Store version is on its way. Builds are **unsigned** (see [Running an unsigned build](#running-an-unsigned-build)).
+Status: version 1.0.1, released for Mac and Windows; a Microsoft Store version is on its way. Builds are **unsigned** (see [Running an unsigned build](#running-an-unsigned-build)).
 
 | Connect | Ready | Result |
 |---|---|---|
@@ -23,10 +23,11 @@ Which camera gives which precision is listed in the app under **Cameras**; the s
 ## Privacy
 
 - **Read-only.** The app sends only PTP operations that read. It never changes a camera setting, and never writes to, deletes from or formats a card.
-- **Offline.** The app makes no network requests: no telemetry, no update check, no crash reporting, no remote fonts or scripts. Its content security policy allows nothing but its own files and the local IPC channel to its five commands: four camera commands (`list_cameras`, `read_camera`, `read_photo_range`, `close_camera`) and `open_link`, which opens one of RCount's own pages (Buy Me a Coffee, the source code, rcount.app or a cross-check report) in your default browser. The interface can only name one of those pages; it can never pass a web address.
-- **Nothing is stored.** The only thing kept between runs is the chosen language. Readings, photo names and dates live in memory until the window closes. There is no log file.
+- **Offline.** The app makes no network requests: no telemetry, no update check, no crash reporting, no remote fonts or scripts. Its content security policy allows nothing but its own files and the local IPC channel to its six commands: four camera commands (`list_cameras`, `read_camera`, `read_photo_range`, `close_camera`), `app_info` (the app's version and the system's name and version, for a problem report) and `open_link`, which opens one of RCount's own pages (Buy Me a Coffee, the source code, rcount.app, a cross-check report or the problem form) in your default browser. The interface can only name one of those pages; it can never pass a web address.
+- **Nothing is stored.** The only thing kept between runs is the chosen language. Readings, photo names and dates live in memory until the window closes. So does the session log behind **Report a problem**. There is no log file.
 - **Serial number.** The app never shows a full serial number. A report leaves the serial out unless you tick the box, each time, and then includes only its last digits.
 - **Reports.** **Copy report** puts a short report on the clipboard, as text or an image, and only when you press it. It contains the model, firmware, counts, the date of the photo the exact count came from (not its file name), the time of the reading and the list of read commands. Check it before you post it.
+- **Report a problem.** On the error screen, under **Technical details** and in **About**. It shows a diagnostic report and sends nothing: the report is copied only when you press **Copy report**, and **Open the problem form** opens a [public form on GitHub](https://github.com/WhiteAvocad0/rcount/issues/new?template=desktop-problem.yml) in your browser, where you paste it yourself. The report holds the app version, the system and its version, the language, the last reading (model, firmware, counts, raw values, the photo's date and the read commands), the last error and a log of what the app did since it started (at most 200 lines). It has no serial number, no camera identifier, no photo file name and no file path.
 
 One exception outside the app itself: on a Windows PC without the Microsoft Edge WebView2 runtime (some older Windows 10 installations), the **installer** downloads that runtime from Microsoft. Windows 11 already has it.
 
@@ -87,7 +88,7 @@ Until then, the CI workflow (`../.github/workflows/desktop.yml`) uses no secrets
 
 | Path | What |
 |---|---|
-| `src-tauri/src/` | Rust: PTP decoding, the macOS (ImageCaptureCore) and Windows (WPD) transports, the four commands |
+| `src-tauri/src/` | Rust: PTP decoding, the macOS (ImageCaptureCore) and Windows (WPD) transports, the six commands |
 | `src-tauri/tauri.conf.json`, `src-tauri/capabilities/` | Window, content security policy, permissions, bundle settings |
 | `ui/` | The interface: plain HTML, CSS and ES modules, no build step, self-hosted font |
 | `scripts/copy-parser.mjs` | Copies `../parser` into `ui/parser` before a build |

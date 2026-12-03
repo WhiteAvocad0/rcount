@@ -110,5 +110,9 @@ export function createMock(name) {
       return scenario.bytes.slice(offset, offset + length).buffer;
     },
     async closeCamera() {},
+    // Not the app's: the preview has no version or system of its own to report.
+    async appInfo() {
+      return { version: 'preview', os: 'browser', arch: 'mock data' };
+    },
   };
 }

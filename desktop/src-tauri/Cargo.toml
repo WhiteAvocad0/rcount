@@ -1,6 +1,6 @@
 [package]
 name = "rcount-desktop"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 license = "MIT"
 description = "Reads a Canon camera's shutter count over USB. Read-only."
@@ -24,7 +24,7 @@ thiserror = "2"
 objc2 = "0.6"
 block2 = "0.6"
 dispatch2 = "0.3"
-objc2-foundation = { version = "0.3", features = ["NSString", "NSData", "NSError", "NSArray", "NSDictionary"] }
+objc2-foundation = { version = "0.3", features = ["NSString", "NSData", "NSError", "NSArray", "NSDictionary", "NSProcessInfo"] }
 objc2-image-capture-core = "0.3"
 
 [target.'cfg(windows)'.dependencies]

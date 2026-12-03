@@ -19,7 +19,7 @@ You can expect a first reply within 7 days. Please allow up to 90 days for a fix
 - Script or markup injection through photo metadata (model, firmware and similar strings).
 - Any way to make the page send a photo, or data derived from one, over the network.
 - The live site's response headers, Content Security Policy and third-party resources.
-- RCount Desktop (`desktop/`): any way to make the app write to, delete from or change a camera or its card; any network request by the app; a crafted camera response or photo that crashes it, runs code or escapes its read limits; a serial number, photo name or other reading leaving the app without the user choosing to copy it; a web view that can reach more than its five commands, or make `open_link` open anything other than its fixed list of RCount pages.
+- RCount Desktop (`desktop/`): any way to make the app write to, delete from or change a camera or its card; any network request by the app; a crafted camera response or photo that crashes it, runs code or escapes its read limits; a serial number, photo name or other reading leaving the app without the user choosing to copy it; a web view that can reach more than its six commands, or make `open_link` open anything other than its fixed list of RCount pages.
 
 ## Out of scope
 

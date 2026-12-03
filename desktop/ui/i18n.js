@@ -168,6 +168,13 @@ export const STRINGS = {
     'report.commands': 'Commands sent to the camera (read-only)',
     'report.footer': 'Made with RCount Desktop (free, open source, read-only) · rcount.app',
 
+    'problem.open': 'Report a problem',
+    'problem.title': 'Report a problem',
+    'problem.lead': 'Nothing is sent automatically. Copy this report, then open the form and paste it.',
+    'problem.note': 'The report has no serial number and no file names. The form is a public page on GitHub:',
+    'problem.copy': 'Copy report',
+    'problem.form': 'Open the problem form',
+
     'cams.open': 'Cameras',
     'cams.title': 'Supported cameras',
     'cams.lead': 'What RCount Desktop can read from each camera. Some share an exact count; others only share it rounded to 1,000.',
@@ -374,6 +381,13 @@ export const STRINGS = {
     'report.taken': '照片拍摄时间',
     'report.commands': '发送给相机的命令（只读）',
     'report.footer': '由 RCount Desktop 生成（免费、开源、只读）· rcount.app',
+
+    'problem.open': '报告问题',
+    'problem.title': '报告问题',
+    'problem.lead': '不会自动发送任何内容。请先复制这份报告，再打开表单并粘贴。',
+    'problem.note': '报告中没有序列号，也没有文件名。表单是 GitHub 上的公开页面：',
+    'problem.copy': '复制报告',
+    'problem.form': '打开问题表单',
 
     'cams.open': '支持的相机',
     'cams.title': '支持的相机',

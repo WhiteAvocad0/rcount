@@ -12,6 +12,7 @@ pub fn url(name: &str) -> Option<&'static str> {
         "repo" => "https://github.com/WhiteAvocad0/rcount",
         "site" => "https://rcount.app",
         "crosscheck" => "https://github.com/WhiteAvocad0/rcount/issues/new?template=cross-check.yml",
+        "problem" => "https://github.com/WhiteAvocad0/rcount/issues/new?template=desktop-problem.yml",
         _ => return None,
     })
 }
@@ -38,6 +39,8 @@ mod tests {
     #[test]
     fn only_listed_pages() {
         assert!(url("coffee").unwrap().starts_with("https://buymeacoffee.com/"));
+        assert_eq!(url("problem"), Some("https://github.com/WhiteAvocad0/rcount/issues/new?template=desktop-problem.yml"));
+        assert!(url("problem?body=x").is_none());
         assert!(url("https://example.com").is_none());
         assert!(url("").is_none());
         assert!(open("file:///etc/passwd").is_err());

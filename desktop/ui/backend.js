@@ -5,6 +5,7 @@
 //     the newest photo found on the card (photoNote says why there is none). While photo.parseable the session stays open for
 //   read_photo_range({ offset, length }) -> raw bytes (at most 16 MiB), then
 //   close_camera().
+//   app_info() -> { version, os, arch, osVersion? }
 // Every command is read-only; see src-tauri/src/lib.rs and count.rs.
 
 export async function createBackend() {
@@ -16,8 +17,10 @@ export async function createBackend() {
       readCamera: (id) => invoke('read_camera', { id }),
       readPhotoRange: (offset, length) => invoke('read_photo_range', { offset, length }),
       closeCamera: () => invoke('close_camera'),
-      // Opens one of RCount's own pages by name (coffee, repo, site, crosscheck).
+      // Opens one of RCount's own pages by name (coffee, repo, site, crosscheck, problem).
       openLink: (name) => invoke('open_link', { name }),
+      // { version, os, arch, osVersion? }, for "Report a problem".
+      appInfo: () => invoke('app_info'),
     };
   }
   // No Tauri. Canned data is for the browser preview only (README-preview.md):
@@ -31,5 +34,5 @@ export async function createBackend() {
     return { preview: true, openLink: async (name, url) => { window.open(url, '_blank', 'noopener'); }, ...createMock(mock) };
   }
   const unavailable = async () => { throw new Error('the app could not reach its camera backend'); };
-  return { preview: false, listCameras: unavailable, readCamera: unavailable, readPhotoRange: unavailable, closeCamera: async () => {}, openLink: unavailable };
+  return { preview: false, listCameras: unavailable, readCamera: unavailable, readPhotoRange: unavailable, closeCamera: async () => {}, openLink: unavailable, appInfo: unavailable };
 }

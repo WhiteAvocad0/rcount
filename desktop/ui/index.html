@@ -72,6 +72,19 @@
   <p class="sheet-status" id="report-status" role="status"></p>
 </dialog>
 
+<dialog class="sheet" id="problem" aria-labelledby="problem-h">
+  <h2 id="problem-h" data-i18n="problem.title"></h2>
+  <p class="sheet-lead" data-i18n="problem.lead"></p>
+  <textarea class="sheet-preview" id="problem-preview" rows="10" readonly aria-labelledby="problem-h"></textarea>
+  <p class="sheet-fine"><span data-i18n="problem.note"></span> <span class="url" id="problem-url"></span></p>
+  <div class="sheet-actions">
+    <button type="button" class="button" id="problem-copy" data-i18n="problem.copy" autofocus></button>
+    <button type="button" class="button button-quiet" id="problem-form" data-i18n="problem.form"></button>
+    <button type="button" class="button button-quiet" data-close data-i18n="common.close"></button>
+  </div>
+  <p class="sheet-status" id="problem-status" role="status"></p>
+</dialog>
+
 <dialog class="sheet sheet-wide" id="cameras" aria-labelledby="cameras-h">
   <h2 id="cameras-h" data-i18n="cams.title" tabindex="-1" autofocus></h2>
   <p class="sheet-lead" data-i18n="cams.lead"></p>

@@ -3,6 +3,7 @@
 // parser reading a CR3/JPEG on this computer). No framework, no network.
 
 import { createBackend } from './backend.js';
+import { createSessionLog, withLog, problemReport } from './diagnostics.js';
 import { initialLang, rememberLang, t, parserText } from './i18n.js';
 import { funMessage, ratedCycles } from './messages.js';
 import { reportText, reportPng } from './report.js';
@@ -15,6 +16,7 @@ const LINKS = {
   coffee: 'https://buymeacoffee.com/whiteavocado',
   site: 'https://rcount.app',
   crosscheck: 'https://github.com/WhiteAvocad0/rcount/issues/new?template=cross-check.yml',
+  problem: 'https://github.com/WhiteAvocad0/rcount/issues/new?template=desktop-problem.yml',
 };
 const POLL_MS = 2000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -41,6 +43,10 @@ const state = {
   photo: null,            // the parser's result for the last photo
 };
 let backend = null;
+// What happened since the app started, for "Report a problem". In memory only.
+const sessionLog = createSessionLog();
+let appInfo = null;      // app_info's answer: version and system
+const happened = { reading: 0, error: 0, photo: 0 }; // when, on the session log's clock
 // Model facts from the shared parser: which bodies' photos hold the count.
 let models = null;
 
@@ -206,6 +212,9 @@ function detailRows(pairs) {
     pairs.filter(([, v]) => v).map(([k, v]) => h('div', null, h('dt', { text: k }), h('dd', { text: v }))));
 }
 
+// The quiet way into "Report a problem", at the end of every "Technical details".
+const problemLink = () => h('button', { type: 'button', class: 'link-button', text: tr('problem.open'), onclick: openProblem });
+
 function techDetails(rows, log, note) {
   return h('details', { class: 'tech' },
     h('summary', { text: tr('details.summary') }),
@@ -216,7 +225,8 @@ function techDetails(rows, log, note) {
       h('ol', { class: 'log' }, log.map((e) => h('li', null,
         h('code', { text: e.operation }), h('span', { text: `${e.code} → ${e.response}` })))),
       h('p', { class: 'fine', text: tr('details.logNote') }),
-    ] : null);
+    ] : null,
+    problemLink());
 }
 
 function usbTechRows(r) {
@@ -504,6 +514,7 @@ function viewError() {
     actions: [
       ['read', tr('err.retry'), () => (selected() ? readCamera() : go(idleView())), 'primary'],
       ['photo', tr('action.photo'), choosePhoto, 'quiet'],
+      ['problem', tr('problem.open'), openProblem, 'quiet'],
     ],
   };
 }
@@ -536,7 +547,12 @@ function renderStatic() {
     linkRow(tr('about.link.repo'), 'repo', status),
     linkRow(tr('about.link.support'), 'coffee', status),
     linkRow(tr('about.link.site'), 'site', status),
-    linkRow(tr('unverified.link'), 'crosscheck', status));
+    linkRow(tr('unverified.link'), 'crosscheck', status),
+    // Not a page to open straight away: the dialog shows the report first.
+    h('li', { class: 'link-row' }, h('button', {
+      type: 'button', class: 'link-button link-label', text: tr('problem.open'),
+      onclick: () => { $('about').close(); openProblem(); },
+    })));
 }
 
 let announced = '';
@@ -569,8 +585,12 @@ function render({ focus = false } = {}) {
   if (say !== announced) { announced = say; $('announce').textContent = say; }
 }
 
-function go(next, opts = { focus: true }) {
+function setView(next) {
+  if (next !== state.view) sessionLog.add('view', `${state.view} -> ${next}`);
   state.view = next;
+}
+function go(next, opts = { focus: true }) {
+  setView(next);
   render(opts);
   $('main').scrollTop = 0;
 }
@@ -604,7 +624,7 @@ async function poll() {
   state.cameras = cameras;
   state.listError = listError;
   if (!cameras.some((c) => c.id === state.selectedId)) state.selectedId = cameras.length === 1 ? cameras[0].id : null;
-  if (state.view === 'waiting' || state.view === 'found') state.view = idleView();
+  if (state.view === 'waiting' || state.view === 'found') setView(idleView());
   render();
   // Browser preview only: ?mock=…&auto=1 reads straight away, for screenshots.
   if (backend.preview && state.view === 'found' && params.has('auto')) readCamera();
@@ -629,6 +649,7 @@ async function readCamera() {
     readLock = false;
     lastList = ''; // the next poll redraws the connection whatever happened meanwhile
   }
+  if (backend.preview && params.has('auto')) previewOpen();
 }
 
 async function readOnce(camera) {
@@ -650,10 +671,13 @@ async function readOnce(camera) {
     state.phase = 'card';
     render();
     const run = ++cardRun;
+    const began = sessionLog.now();
     try {
       card.res = await readCardPhoto(info, () => run === cardRun);
+      sessionLog.add('card_photo', photoOutcome(card.res), sessionLog.now() - began);
     } catch (e) {
       console.error('RCount: card photo read failed:', e instanceof Error ? e.name : 'unknown error');
+      sessionLog.add('card_photo', `error ${failName(e)}`, sessionLog.now() - began);
       card.failed = true;
     } finally {
       cardRun += 1; // no more range requests from this session
@@ -666,13 +690,20 @@ async function readOnce(camera) {
     state.readAt = new Date();
     state.card = card;
     state.cardNote = typeof res.photoNote === 'string' ? res.photoNote : null;
+    happened.reading = sessionLog.elapsed();
     go('result');
     if (frame.classList.contains('has-count')) playFocusLock();
   } else {
     state.error = { kind: (res && res.kind) || '', message: (res && res.message) || '' };
+    happened.error = sessionLog.elapsed();
     go('error');
   }
 }
+
+// For the session log: what a photo gave, and why a read failed. Never the
+// file's name or anything else read from it.
+const photoOutcome = (res) => (res.supported ? `ok, ${res.fileType || 'photo'}, count ${res.shutterCount}` : `no count (${res.reasonCode || 'no reason given'})`);
+const failName = (e) => (e instanceof Error ? (e.message === 'timeout' ? 'timeout' : e.name) : 'unknown error');
 
 // The newest photo on the camera's card, read through the backend in the
 // ranges the shared parser asks for (a head block, then for a CR3 one more).
@@ -715,6 +746,8 @@ async function handlePhoto(file) {
   go('photoBusy', { focus: false });
   let res;
   let timer;
+  let outcome;
+  const began = sessionLog.now();
   try {
     const { readShutterCount } = await import('./parser/index.js');
     // A file that is not fully on this computer (a cloud placeholder, a card
@@ -723,14 +756,18 @@ async function handlePhoto(file) {
       readShutterCount(file),
       new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), 15000); }),
     ]);
+    outcome = photoOutcome(res);
   } catch (e) {
     // Name only: never the file's name or anything read from it.
     console.error('RCount: read failed:', e instanceof Error ? e.name : 'unknown error');
+    outcome = `error ${failName(e)}`;
     res = { supported: false, reason: tr('fail.read'), fileType: null };
   }
   clearTimeout(timer);
+  sessionLog.add('photo_file', outcome, sessionLog.now() - began);
   if (mine !== job) return;
   state.photo = res;
+  happened.photo = sessionLog.elapsed();
   go('photo');
   if (res.supported) playFocusLock();
 }
@@ -858,6 +895,39 @@ $('report-png').addEventListener('click', async () => {
   }
 });
 
+// ---- report a problem ----
+// The diagnostic text is shown first and leaves only through the clipboard,
+// when the user presses Copy. The form is a page in their browser; the app
+// sends nothing to it.
+function problemText() {
+  return problemReport({
+    app: appInfo,
+    userAgent: navigator.userAgent,
+    lang: state.lang,
+    systemLang: navigator.language,
+    view: state.view,
+    reading: state.reading,
+    readingAt: happened.reading,
+    card: state.reading ? state.card : null,
+    cardNote: state.cardNote,
+    photo: state.photo,
+    photoAt: happened.photo,
+    error: state.error,
+    errorAt: happened.error,
+    log: sessionLog,
+  });
+}
+function openProblem() {
+  const preview = $('problem-preview');
+  preview.value = problemText();
+  $('problem-url').textContent = LINKS.problem;
+  $('problem-status').textContent = '';
+  showDialog($('problem'));
+  preview.scrollTop = 0;
+}
+$('problem-copy').addEventListener('click', () => copyText($('problem-preview').value, $('problem-status'), $('problem-preview')));
+$('problem-form').addEventListener('click', () => openLink('problem', $('problem-status')));
+
 // ---- dialogs ----
 // A dialog remembers what opened it. The buttons under the card are rebuilt
 // whenever the camera list changes, so focus goes back by action name when
@@ -900,16 +970,24 @@ for (const b of document.querySelectorAll('[data-set-lang]')) {
 }
 
 // ---- start ----
+// Preview only: ?open=cameras shows the supported-cameras list, ?open=problem
+// the problem report (with &auto=1, once the read is over).
+function previewOpen() {
+  if (!backend.preview) return;
+  if (params.get('open') === 'cameras') openCameras();
+  if (params.get('open') === 'problem') openProblem();
+}
+
 async function start() {
-  backend = await createBackend();
+  backend = withLog(await createBackend(), sessionLog);
+  try { appInfo = await backend.appInfo(); } catch { /* the report says "unknown" */ }
   try { models = await import('./parser/models.js'); } catch { /* parser copy missing: photo facts stay unknown */ }
   // Preview only: ?lang=zh picks the language without remembering it.
   if (backend.preview && ['en', 'zh'].includes(params.get('lang'))) state.lang = params.get('lang');
   renderStatic();
   render();
-  // Preview only: ?open=cameras shows the supported-cameras list.
-  if (backend.preview && params.get('open') === 'cameras') openCameras();
   await poll();
+  if (!params.has('auto')) previewOpen();
   setInterval(poll, POLL_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 }
