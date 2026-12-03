@@ -10,7 +10,7 @@ import { CAMERA_GROUPS, supportRow } from './support.js';
 
 const LINKS = {
   repo: 'https://github.com/WhiteAvocad0/rcount',
-  support: 'https://github.com/sponsors/WhiteAvocad0',
+  support: 'https://buymeacoffee.com/whiteavocado',
   site: 'https://rcount.app',
   crosscheck: 'https://github.com/WhiteAvocad0/rcount/issues/new?template=cross-check.yml',
 };
