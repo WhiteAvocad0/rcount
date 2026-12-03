@@ -6,7 +6,20 @@ This is the parser behind **<https://rcount.app>**, where it runs entirely in th
 
 ## RCount Desktop
 
-[`desktop/`](desktop/) holds **RCount Desktop**, a free app for macOS and Windows that reads the count from the camera itself over USB, and from the newest photo on its card where that gives the exact number. It is read-only towards the camera and never connects to the internet. It is a pre-release and its builds are unsigned: see [`desktop/README.md`](desktop/README.md) for what it reads, how to build it and how to run it.
+**RCount Desktop** reads the count straight from your camera over USB. It is a free Mac app in [`desktop/`](desktop/), and a Windows version is in testing.
+
+**[Download for Mac](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-mac.dmg)** (macOS 11 or later, Apple silicon and Intel, about 3 MB) · [release notes](https://github.com/WhiteAvocad0/rcount/releases/latest)
+
+<p align="center">
+  <img src="docs/screenshots/desktop-result.png" alt="RCount Desktop showing an EOS R5 with a total shutter count of 113,361, read from the newest photo and matching the camera's counter" width="720">
+</p>
+
+- **Reads the camera itself.** EOS R bodies report their count over USB rounded up to the next 1,000, and the app shows the range the true count lies in.
+- **Then gets the exact count.** For models that save it in their photos, it reads only the needed parts of the newest photo on the card and checks the number against the camera's counter.
+- **Works for cameras whose photos have no count**, such as the EOS R5 Mark II, R1 and R6 Mark III, in steps of 1,000.
+- **Read-only and offline.** It sends only read commands, never changes the camera or the card, and never connects to the internet.
+
+The app isn't signed by Apple yet. The first time you open it, go to **System Settings → Privacy & Security** and click **Open Anyway**. Details, the full camera list and build instructions are in [`desktop/README.md`](desktop/README.md).
 
 ## Supported cameras
 

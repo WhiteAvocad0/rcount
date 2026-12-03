@@ -1,8 +1,16 @@
 # RCount Desktop
 
-A free, open-source (MIT) app for macOS and Windows that reads a Canon camera's shutter count over USB. Plug the camera in, switch it on, and the app shows the count. It is the desktop companion of <https://rcount.app> and shares its photo parser (`../parser`).
+A free, open-source (MIT) app that reads a Canon camera's shutter count over USB. Plug the camera in, switch it on, and press **Read shutter count**. It is the desktop companion of <https://rcount.app> and shares its photo parser (`../parser`).
 
-Status: version 0.1.0, pre-release. Builds are **unsigned** (see [Running an unsigned build](#running-an-unsigned-build)).
+**[Download for Mac](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-mac.dmg)** · macOS 11 or later, Apple silicon and Intel, about 3 MB · [all releases](https://github.com/WhiteAvocad0/rcount/releases)
+
+Status: version 0.1.0. The Mac build is released; the Windows build is in testing. Builds are **unsigned** (see [Running an unsigned build](#running-an-unsigned-build)).
+
+| Connect | Ready | Result |
+|---|---|---|
+| ![Waiting for a camera, with the four connection steps](../docs/screenshots/desktop-connect.png) | ![An EOS R5 connected and ready to read](../docs/screenshots/desktop-ready.png) | ![A total shutter count of 113,361 read from the newest photo, matching the camera's counter](../docs/screenshots/desktop-result.png) |
+
+Tested on an EOS R5 (firmware 2.2.1): over USB the camera reported 114,000 total and 96,000 mechanical, and the newest photo on the card gave the exact total, 113,361.
 
 ## What it reads
 
@@ -15,10 +23,10 @@ Which camera gives which precision is listed in the app under **Cameras**; the s
 ## Privacy
 
 - **Read-only.** The app sends only PTP operations that read. It never changes a camera setting, and never writes to, deletes from or formats a card.
-- **Offline.** The app makes no network requests: no telemetry, no update check, no crash reporting, no remote fonts or scripts. Its content security policy allows nothing but its own files and the local IPC channel to the four camera commands (`list_cameras`, `read_camera`, `read_photo_range`, `close_camera`). Links in **About** are shown as text to copy; the app cannot open a browser.
+- **Offline.** The app makes no network requests: no telemetry, no update check, no crash reporting, no remote fonts or scripts. Its content security policy allows nothing but its own files and the local IPC channel to its five commands: four camera commands (`list_cameras`, `read_camera`, `read_photo_range`, `close_camera`) and `open_link`, which opens one of RCount's own pages (Buy Me a Coffee, the source code, rcount.app or a cross-check report) in your default browser. The interface can only name one of those pages; it can never pass a web address.
 - **Nothing is stored.** The only thing kept between runs is the chosen language. Readings, photo names and dates live in memory until the window closes. There is no log file.
 - **Serial number.** The app never shows a full serial number. A report leaves the serial out unless you tick the box, each time, and then includes only its last digits.
-- **Reports.** A report (text or PNG) is written only when you press Save, and copied only when you press Copy. It contains the model, firmware, counts, the name of the photo the exact count came from, the time of the reading and the list of read operations. Check it before you post it.
+- **Reports.** **Copy report** puts a short report on the clipboard, as text or an image, and only when you press it. It contains the model, firmware, counts, the date of the photo the exact count came from (not its file name), the time of the reading and the list of read commands. Check it before you post it.
 
 One exception outside the app itself: on a Windows PC without the Microsoft Edge WebView2 runtime (some older Windows 10 installations), the **installer** downloads that runtime from Microsoft. Windows 11 already has it.
 
