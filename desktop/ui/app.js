@@ -159,12 +159,15 @@ function facts() {
   };
 }
 
+// The camera listed its card slots and all were empty (photo.rs says so in English).
+const noCard = () => /no memory card/i.test(state.cardNote || '');
+
 // Whether the exact number can come from this model's photos, for a reading
 // that is not already exact from one. Null when there is nothing to add.
 function supportText(f) {
   const { status, code, reason } = f.support;
   if (f.fromPhoto || f.check) return null;
-  if (status === 'yes') return f.kind === 'exact' ? null : tr('support.yes') + tr('support.takePhoto');
+  if (status === 'yes') return f.kind === 'exact' ? null : tr('support.yes') + tr(noCard() ? 'support.noCard' : 'support.takePhoto');
   if (status === 'no') {
     if (f.kind === 'exact') return null;
     const why = parserText(state.lang, 'reason', code, reason);

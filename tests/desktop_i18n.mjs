@@ -23,4 +23,7 @@ const rust = readFileSync(new URL('../desktop/src-tauri/src/transport/mod.rs', i
 const kinds = [...rust.split('pub enum TransportError')[1].split('\n}')[0].matchAll(/^ {4}([A-Z]\w+)/gm)].map((m) => m[1][0].toLowerCase() + m[1].slice(1));
 assert.ok(kinds.length > 10);
 for (const kind of kinds) if (kind !== 'cancelled') assert.ok(`err.${kind}` in en, `no text for the error ${kind}`);
+
+// app.js recognises an empty camera by this sentence of the Rust side.
+assert.match(readFileSync(new URL('../desktop/src-tauri/src/photo.rs', import.meta.url), 'utf8'), /The camera reports no memory card/);
 console.log('desktop i18n: ok');

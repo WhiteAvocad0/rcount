@@ -10,7 +10,7 @@ Status: version 1.0.2, released for Mac and Windows; a Microsoft Store version i
 |---|---|---|
 | ![Waiting for a camera, with the four connection steps](../docs/screenshots/desktop-connect.png) | ![An EOS R5 connected and ready to read](../docs/screenshots/desktop-ready.png) | ![A total shutter count of 113,361 read from the newest photo, matching the camera's counter](../docs/screenshots/desktop-result.png) |
 
-Tested on an EOS R5 (firmware 2.2.1), on a Mac and on a Windows PC: over USB the camera reported 114,000 total and 96,000 mechanical, and the newest photo on the card gave the exact total, 113,361. Over Wi-Fi the same camera's counters were read on a Mac on 16 December 2026 and matched USB exactly. Wi-Fi is not yet tested on Windows or on any other model.
+Tested on an EOS R5 (firmware 2.2.1), on a Mac and on a Windows PC: over USB the camera reported 114,000 total and 96,000 mechanical, and the newest photo on the card gave the exact total, 113,361. Over Wi-Fi the same camera gave the same counters as over USB, and the exact total from its newest photo, on a Mac on 16 December 2026. Wi-Fi is not yet tested on Windows or on any other model.
 
 ## What it reads
 
