@@ -1,6 +1,6 @@
 # RCount Desktop
 
-A free, open-source (MIT) app that reads a Canon camera's shutter count over USB or the camera's own Wi-Fi. Plug the camera in, switch it on, and press **Read shutter count**; or choose **No cable? Use Wi-Fi** and follow the four steps. It is the desktop companion of <https://rcount.app> and shares its photo parser (`../parser`).
+A free, open-source (MIT) app that reads a Canon camera's shutter count over USB or the camera's own Wi-Fi. Plug the camera in, switch it on, and press **Read shutter count**; or choose **Connect wirelessly** and follow the four steps. It is the desktop companion of <https://rcount.app> and shares its photo parser (`../parser`).
 
 **[Download for Mac](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-mac.dmg)** (macOS 11 or later, Apple silicon and Intel) · **[Download for Windows](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-windows.exe)** (Windows 10 or 11, 64-bit) · [all releases](https://github.com/WhiteAvocad0/rcount/releases)
 

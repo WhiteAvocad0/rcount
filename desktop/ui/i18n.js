@@ -24,8 +24,8 @@ export const STRINGS = {
     'wait.looking': 'Looking for a camera…',
     'wait.unavailable': 'This computer can’t list USB cameras right now ({message}). You can still read the exact count from a photo.',
 
-    'wifi.open': 'No cable? Use Wi-Fi',
-    'wifi.title': 'Read over the camera’s own Wi-Fi',
+    'wifi.open': 'Connect wirelessly',
+    'wifi.title': 'Connect over the camera’s own Wi-Fi',
     'wifi.step1': 'On the camera: in the wireless menu, set Wi-Fi settings to Enable, then open Wi-Fi/Bluetooth connection.',
     'wifi.step2': 'Choose the computer icon, Remote control (EOS Utility), not the phone. Then choose RCount from the list, or Add a device to connect to.',
     'wifi.step3': 'On this computer: join the Wi-Fi network the camera shows. You will be offline until you switch back.',
@@ -269,8 +269,8 @@ export const STRINGS = {
     'wait.looking': '正在查找相机…',
     'wait.unavailable': '这台电脑暂时无法列出 USB 相机（{message}）。你仍然可以从照片读取精确次数。',
 
-    'wifi.open': '没有数据线？用 Wi-Fi',
-    'wifi.title': '通过相机自带的 Wi-Fi 读取',
+    'wifi.open': '无线连接',
+    'wifi.title': '通过相机自带的 Wi-Fi 连接',
     'wifi.step1': '在相机上：进入无线菜单，将 Wi-Fi 设置设为“启用”，再打开 Wi-Fi/蓝牙连接。',
     'wifi.step2': '选择电脑图标“遥控（EOS Utility）”，不要选手机图标。然后从列表中选择 RCount，或选择“添加要连接的设备”。',
     'wifi.step3': '在这台电脑上：加入相机屏幕上显示的 Wi-Fi 网络。切换回来之前电脑将无法上网。',
