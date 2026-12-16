@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "RCount Desktop",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "identifier": "app.rcount.desktop",
   "build": {
     "frontendDist": "../ui",
@@ -42,7 +42,7 @@
       "nsis"
     ],
     "category": "Photography",
-    "shortDescription": "Canon shutter count over USB",
+    "shortDescription": "Canon shutter count over USB or Wi-Fi",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -58,7 +58,7 @@
     "publisher": "WhiteAvocad0",
     "homepage": "https://rcount.app",
     "license": "MIT",
-    "longDescription": "Reads a Canon camera's shutter count over USB. Read-only towards the camera and its cards, and never connects to the internet.",
+    "longDescription": "Reads a Canon camera's shutter count over USB or the camera's own Wi-Fi. Read-only towards the camera and its cards, and never connects to the internet.",
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper",

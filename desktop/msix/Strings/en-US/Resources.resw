@@ -13,6 +13,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppDescription" xml:space="preserve">
-    <value>Reads a Canon camera's shutter count over USB. Read-only, and never connects to the internet.</value>
+    <value>Reads a Canon camera's shutter count over USB or the camera's own Wi-Fi. Read-only, and never connects to the internet.</value>
   </data>
 </root>

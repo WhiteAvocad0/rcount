@@ -329,7 +329,7 @@ code { font-family: var(--font-mono); font-size: var(--fs-fine); color: var(--in
 
 .photo-hint { max-width: 46em; margin-top: calc(-1 * var(--s2)); font-size: var(--fs-fine); line-height: 1.5; color: var(--ink-3); text-align: center; text-wrap: balance; }
 /* With a result or an error on show, the "Choose a photo" button says enough. */
-.frame:is([data-view="result"], [data-view="photo"], [data-view="error"]) ~ .photo-hint { display: none; }
+.frame:is([data-view="result"], [data-view="photo"], [data-view="error"], [data-view="wifi"]) ~ .photo-hint { display: none; }
 /* While reading, a dropped photo is ignored, so the invitation steps aside. */
 .frame.is-busy ~ .photo-hint { visibility: hidden; }
 

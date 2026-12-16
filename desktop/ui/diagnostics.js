@@ -113,6 +113,11 @@ export function withLog(backend, log) {
       log.hide(res && res.photo && res.photo.name);
       return readText(res);
     }),
+    readWifiCamera: noted('read_wifi_camera', backend.readWifiCamera, (res) => {
+      log.hide(res && res.photo && res.photo.name);
+      return readText(res);
+    }),
+    cancelWifi: noted('cancel_wifi', backend.cancelWifi, () => 'ok'),
     readPhotoRange: noted('read_photo_range', backend.readPhotoRange, (bytes, [offset, length]) => `ok, offset ${offset}, length ${length}, got ${bytes && bytes.byteLength != null ? bytes.byteLength : '?'} bytes`),
     closeCamera: noted('close_camera', backend.closeCamera, () => 'ok'),
     openLink: noted('open_link', backend.openLink, (_, [name]) => `ok, ${name}`),
@@ -152,6 +157,7 @@ export function problemReport(d) {
     const rows = [
       ['Model', oneLine(r.model)],
       ['Firmware', oneLine(r.firmware)],
+      ['Connection', r.via === 'wifi' ? 'Wi-Fi' : 'USB'],
       ['Precision', r.precision || 'none'],
       ['Source', r.source || 'none'],
       ['Total', count(r.total)],

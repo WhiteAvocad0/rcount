@@ -5,6 +5,8 @@
 //     the newest photo found on the card (photoNote says why there is none). While photo.parseable the session stays open for
 //   read_photo_range({ offset, length }) -> raw bytes (at most 16 MiB), then
 //   close_camera().
+//   read_wifi_camera() -> as read_camera, from the camera whose own Wi-Fi this
+//     computer is on; waits for OK on the camera. cancel_wifi() ends that wait.
 //   app_info() -> { version, os, arch, osVersion? }
 // Every command is read-only; see src-tauri/src/lib.rs and count.rs.
 
@@ -15,6 +17,8 @@ export async function createBackend() {
       preview: false,
       listCameras: () => invoke('list_cameras'),
       readCamera: (id) => invoke('read_camera', { id }),
+      readWifiCamera: () => invoke('read_wifi_camera'),
+      cancelWifi: () => invoke('cancel_wifi'),
       readPhotoRange: (offset, length) => invoke('read_photo_range', { offset, length }),
       closeCamera: () => invoke('close_camera'),
       // Opens one of RCount's own pages by name (coffee, repo, site, crosscheck, problem).
@@ -34,5 +38,5 @@ export async function createBackend() {
     return { preview: true, openLink: async (name, url) => { window.open(url, '_blank', 'noopener'); }, ...createMock(mock) };
   }
   const unavailable = async () => { throw new Error('the app could not reach its camera backend'); };
-  return { preview: false, listCameras: unavailable, readCamera: unavailable, readPhotoRange: unavailable, closeCamera: async () => {}, openLink: unavailable, appInfo: unavailable };
+  return { preview: false, listCameras: unavailable, readCamera: unavailable, readWifiCamera: unavailable, cancelWifi: async () => {}, readPhotoRange: unavailable, closeCamera: async () => {}, openLink: unavailable, appInfo: unavailable };
 }

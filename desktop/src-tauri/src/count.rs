@@ -1,4 +1,4 @@
-//! The read-only shutter-count workflow, shared by every platform.
+//! The read-only shutter-count workflow, shared by USB and Wi-Fi on every platform.
 
 use crate::ptp::{device_info::DeviceInfo, eos, op, prop, Operation, Reply};
 use crate::transport::{Session, TransportError};
@@ -112,7 +112,7 @@ pub fn read(session: &mut dyn Session) -> Result<Reading, ReadError> {
     };
 
     if !(info.supports(op::EOS_SET_EVENT_MODE) && info.supports(op::EOS_GET_EVENT)) {
-        reading.reason = Some("This camera does not offer Canon's EOS event channel over USB.".into());
+        reading.reason = Some("This camera does not offer Canon's EOS event channel.".into());
         reading.log = run.log;
         return Ok(reading);
     }
@@ -129,7 +129,7 @@ pub fn read(session: &mut dyn Session) -> Result<Reading, ReadError> {
         }
     }
     if reading.total.is_none() && reading.mechanical.is_none() && reading.reason.is_none() {
-        reading.reason = Some("The camera did not report a shutter counter over USB.".into());
+        reading.reason = Some("The camera did not report a shutter counter.".into());
     }
     reading.log = run.log;
     Ok(reading)

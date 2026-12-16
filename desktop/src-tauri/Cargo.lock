@@ -2391,10 +2391,11 @@ checksum = "20675572f6f24e9e76ef639bc5552774ed45f1c30e2951e1e99c59888861c539"
 
 [[package]]
 name = "rcount-desktop"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "block2",
  "dispatch2",
+ "getrandom 0.3.4",
  "objc2",
  "objc2-foundation",
  "objc2-image-capture-core",

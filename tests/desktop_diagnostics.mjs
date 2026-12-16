@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createSessionLog, withLog, problemReport, failureText } from '../desktop/ui/diagnostics.js';
 
 let clock = 0;
-const log = createSessionLog({ limit: 7, now: () => clock });
+const log = createSessionLog({ limit: 8, now: () => clock });
 const ID = 'usb-token-7f3a9c';
 const NAME = '5R5A0421.CR3';
 const reading = {
@@ -21,6 +21,8 @@ const backend = withLog({
     clock += 900;
     return fail ? { status: 'error', kind: 'busy', message: `could not open ${ID}` } : { status: 'ok', reading, photo, photoNote: null };
   },
+  readWifiCamera: async () => ({ status: 'error', kind: 'notWaiting', message: 'not waiting' }),
+  cancelWifi: async () => {},
   readPhotoRange: async () => { clock += 10; throw { kind: 'camera', message: `the camera refused ${NAME}` }; },
   closeCamera: async () => {},
   openLink: async () => {},
@@ -36,6 +38,7 @@ await backend.closeCamera();
 fail = true;
 const bad = await backend.readCamera(ID);
 await backend.openLink('problem', 'https://example.invalid/never-logged');
+await backend.readWifiCamera();
 
 const text = problemReport({
   app, userAgent: 'Mozilla/5.0 (test)', lang: 'en', systemLang: 'en-GB', view: 'error',
@@ -56,7 +59,7 @@ for (const part of [
   'read_camera ok, Canon EOS R5, precision thousands, total 114000, mechanical 96000, card photo CR3 (900 ms)',
   'read_photo_range error camera: the camera refused [hidden] (10 ms)',
   'read_camera error busy: could not open [hidden] (900 ms)',
-  'open_link ok, problem',
+  'open_link ok, problem', 'Connection: USB', 'read_wifi_camera error notWaiting: not waiting (0 ms)',
 ]) assert.ok(text.includes(part), `the report should say "${part}"\n${text}`);
 
 // The log is bounded: the oldest lines go, and the report says how many.

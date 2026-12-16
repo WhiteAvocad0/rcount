@@ -87,6 +87,10 @@ const SCENARIOS = {
   error: { cameras: [R5], read: () => ({ status: 'error', kind: 'busy', message: 'the camera is busy or in use by another app: the session is already open' }) },
   // A transport failure during the read arrives with the outer kind only.
   errorread: { cameras: [R5], read: () => ({ status: 'error', kind: 'transport', message: 'the camera did not answer in time' }) },
+  // Nothing on USB: read over the camera's own Wi-Fi.
+  wifi: { ...withPhoto(114065), cameras: [], wifi: () => ({ ...ok(reading('Canon EOS R5', '3-2.2.1', { total: 115000, mechanical: 97000, precision: 'thousands', source: '0xD167', rawWords: [16, 1, 97000, 115000] })), photo: cardPhoto(114065).photo }) },
+  'wifi-blocked': { cameras: [], wifi: () => ({ status: 'error', kind: 'blocked', message: 'the system did not let RCount use the local network' }) },
+  'wifi-notwaiting': { cameras: [], wifi: () => ({ status: 'error', kind: 'notWaiting', message: 'the device that runs this Wi-Fi is not waiting for a computer' }) },
   unsupported: { listError: 'not available on this platform' },
 };
 SCENARIOS.r5 = SCENARIOS['r5-photo'];
@@ -95,6 +99,7 @@ const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 export function createMock(name) {
   const scenario = Object.hasOwn(SCENARIOS, name) ? SCENARIOS[name] : SCENARIOS.nocamera;
+  let cancelled = false;
   return {
     async listCameras() {
       await wait(120);
@@ -105,6 +110,16 @@ export function createMock(name) {
       await wait(900);
       return scenario.read(id);
     },
+    // Waits like a camera whose owner takes a moment to press OK.
+    async readWifiCamera() {
+      cancelled = false;
+      for (let i = 0; i < 25; i += 1) {
+        await wait(100);
+        if (cancelled) return { status: 'error', kind: 'cancelled', message: 'cancelled' };
+      }
+      return scenario.wifi ? scenario.wifi() : { status: 'error', kind: 'noWifi', message: 'this computer is not on a Wi-Fi network that could be a camera\'s' };
+    },
+    async cancelWifi() { cancelled = true; },
     async readPhotoRange(offset, length) {
       await wait(150);
       return scenario.bytes.slice(offset, offset + length).buffer;

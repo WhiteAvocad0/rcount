@@ -68,7 +68,7 @@ assert.deepEqual(open('2026-07-01T12:00:00', 'tauri://localhost/?mock=r5&festive
 const css = readFileSync(new URL('festive.css', ui), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const scene = /^\.(festive|fx|glows|lights|wire|tree|t[1-6]|spruce|is-lit|led|halo|flakes|ground|has-count ~ \.fx)\b/;
 for (const [, selectors] of css.matchAll(/(?:^|[{};])\s*([^{};@]+)\{/g)) {
-  for (const s of selectors.split(',').map((x) => x.trim())) {
+  for (const s of selectors.split(/,(?![^(]*\))/).map((x) => x.trim())) {
     if (/^(from|to|[\d.]+%)$/.test(s)) continue;
     assert.match(s, scene, `festive.css: "${s}" could change the normal look`);
   }

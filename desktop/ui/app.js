@@ -1,6 +1,7 @@
 // RCount Desktop: the window's one screen. Views, in the order a visit meets
-// them: waiting -> found -> reading -> result | error, plus photo (the shared
-// parser reading a CR3/JPEG on this computer). No framework, no network.
+// them: waiting -> found -> reading -> result | error, plus wifi (the steps for
+// reading without a cable) and photo (the shared parser reading a CR3/JPEG on
+// this computer). No framework. The page itself has no network access.
 
 import { createBackend } from './backend.js';
 import { createSessionLog, withLog, problemReport } from './diagnostics.js';
@@ -30,10 +31,11 @@ const fileInput = $('file');
 const params = new URLSearchParams(location.search);
 const state = {
   lang: initialLang(),
-  view: 'waiting',        // waiting | found | reading | result | error | photoBusy | photo
+  view: 'waiting',        // waiting | found | wifi | reading | result | error | photoBusy | photo
   cameras: [],
   listError: null,        // why list_cameras failed, when it did
   selectedId: null,
+  via: 'usb',             // how the reading in progress or on show is made: usb | wifi
   reading: null,          // the last camera reading
   card: null,             // the newest photo on its card: { info, res, failed }
   phase: null,            // 'card' while that photo is being read
@@ -69,6 +71,8 @@ function h(tag, attrs, ...kids) {
 }
 
 // Display only: keep "EOS R5", "Mark II" and the like on one line.
+// "Wi-Fi" must not break at its hyphen either (an invisible word joiner). On screen only.
+const wholeWifi = (s) => s.replace(/Wi-Fi/g, 'Wi-\u2060Fi');
 const unbroken = (s) => s.replace(/\b(Canon|EOS|PowerShot|Mark|G5|X) (?=\S)/g, '$1 ');
 // Canon's USB version string is "3-2.2.1"; the firmware is the part after the dash.
 const firmwareOf = (s) => (/^\d+-(\d+(?:\.\d+)+)$/.exec(s || '') || [null, s || ''])[1];
@@ -103,6 +107,10 @@ const rangeOf = (v) => ({ lo: fmt(Math.max(0, v - 999)), hi: fmt(v) });
 const selected = () => state.cameras.find((c) => c.id === state.selectedId) || null;
 const cameraName = (c) => (c && c.name) || tr('name.camera');
 const idleView = () => (state.cameras.length ? 'found' : 'waiting');
+
+const overWifi = () => state.via === 'wifi';
+const isMac = () => (appInfo ? appInfo.os === 'macos' : /Mac/.test(navigator.userAgent));
+const sourceText = (r) => tr(r.via === 'wifi' ? 'details.sourceWifi' : 'details.sourceUsb', { source: r.source });
 
 // What a camera reading can be shown as.
 function readingKind(r) {
@@ -232,7 +240,7 @@ function techDetails(rows, log, note) {
 function usbTechRows(r) {
   const card = state.card;
   const rows = [
-    [tr('details.source'), r.source ? tr('details.sourceUsb', { source: r.source }) : null],
+    [tr('details.source'), r.source ? sourceText(r) : null],
     [tr('details.raw'), r.rawWords.length ? r.rawWords.join(', ') : null],
     [tr('details.firmware'), firmwareOf(r.firmware)],
     [tr('details.cameraNote'), r.reason],
@@ -301,7 +309,21 @@ function viewWaiting() {
         : h('p', { class: 'looking' }, h('span', { class: 'pulse', 'aria-hidden': 'true' }), tr('wait.looking')),
       explainer(),
     ],
-    actions: [['photo', tr('action.photo'), choosePhoto, 'quiet']],
+    actions: [['wifi', tr('wifi.open'), () => go('wifi'), 'quiet'], ['photo', tr('action.photo'), choosePhoto, 'quiet']],
+  };
+}
+
+// Reading without a cable: what to do on the camera and here before Connect.
+// The app does nothing on the network until that button is pressed.
+function viewWifi() {
+  return {
+    body: [
+      title(tr('wifi.title')),
+      h('ol', { class: 'steps' }, ['wifi.step1', 'wifi.step2', 'wifi.step3', 'wifi.step4'].map((key, i) => h('li', null,
+        h('span', { class: 'step-n', 'aria-hidden': 'true', text: pad2(i + 1) }), h('span', { text: wholeWifi(tr(key)) })))),
+      h('p', { class: 'result-note', text: wholeWifi(tr('wifi.note')) }),
+    ],
+    actions: [['connect', tr('wifi.connect'), readWifi, 'primary'], ['back', tr('wifi.back'), () => go(idleView()), 'quiet']],
   };
 }
 
@@ -334,10 +356,21 @@ function viewFound() {
 }
 
 function viewReading() {
+  if (overWifi() && state.phase !== 'card') {
+    return {
+      announce: tr('announce.wifi'),
+      body: [
+        title(tr('wifi.connecting')),
+        h('p', { class: 'result-message', text: tr('wifi.connectingHint') }),
+        isMac() ? h('p', { class: 'frame-hint', text: tr('wifi.connectingMac') }) : null,
+      ],
+      actions: [['cancel', tr('wifi.cancel'), () => { backend.cancelWifi().catch(() => {}); }, 'quiet']],
+    };
+  }
   return {
     body: [
       title(state.phase === 'card' ? tr('reading.card') : tr('reading.title', { name: unbroken(cameraName(selected())) })),
-      h('p', { class: 'frame-hint', text: tr('reading.hint') }),
+      h('p', { class: 'frame-hint', text: tr(overWifi() ? 'wifi.hint' : 'reading.hint') }),
     ],
     actions: [['read', tr('reading.button'), null, 'disabled']],
   };
@@ -362,12 +395,14 @@ function viewResult() {
   const resultActions = (save) => [
     // With the camera unplugged (or several to pick from) there is nothing to
     // read again: offer the way back to the connection view instead.
-    selected() ? ['read', tr('action.again'), readCamera, 'primary'] : ['back', tr('action.back'), () => go(idleView()), 'primary'],
+    overWifi() ? ['wifi', tr('action.again'), () => go('wifi'), 'primary']
+      : selected() ? ['read', tr('action.again'), readCamera, 'primary'] : ['back', tr('action.back'), () => go(idleView()), 'primary'],
     save ? ['save', tr('action.save'), openReport, 'quiet'] : null,
     ['photo', tr('action.photo'), choosePhoto, 'quiet'],
     save ? coffeeAction() : null,
   ];
   const support = supportText(f);
+  const rejoin = overWifi() ? h('p', { class: 'callout', text: tr('wifi.done') }) : null;
   const status = h('p', { class: 'fine', role: 'status' });
   const crosscheck = () => [h('ul', { class: 'links' }, linkRow(tr('unverified.link'), 'crosscheck', status)), status];
   const supportBlock = support ? [
@@ -382,6 +417,7 @@ function viewResult() {
         title(tr('none.title'), 'result-message'),
         h('p', { class: 'result-note', text: tr('none.generic') }),
         supportBlock,
+        rejoin,
         techDetails(usbTechRows(r), r.log),
       ],
       actions: resultActions(false),
@@ -402,6 +438,7 @@ function viewResult() {
         h('p', { class: 'result-note', text: tr('unverified.body') }),
         crosscheck(),
         h('p', { class: 'result-meta', text: meta(f.metaLabel) }),
+        rejoin,
         techDetails(usbTechRows(r), r.log),
       ],
       actions: resultActions(true),
@@ -439,6 +476,7 @@ function viewResult() {
       h('p', { class: 'result-meta', text: meta(f.metaLabel) }),
       box.length ? h('div', { class: f.check === 'over' ? 'callout callout-warn' : 'callout' }, box) : null,
       support && f.support.status === 'unknown' ? crosscheck() : null,
+      rejoin,
       // With the exact total on show, only the mechanical number is still rounded.
       f.fromPhoto && f.rounded && f.mech != null ? h('p', { class: 'result-note', text: tr('why.mech', rangeOf(f.mech)) }) : null,
       techDetails(usbTechRows(r), r.log, ratingNote),
@@ -494,11 +532,16 @@ function viewPhoto() {
   };
 }
 
-const ERROR_KINDS = ['noCamera', 'busy', 'disconnected', 'timeout', 'os', 'unsupported', 'noDeviceInfo', 'notCanon', 'internal'];
+const ERROR_KINDS = ['noCamera', 'busy', 'disconnected', 'timeout', 'os', 'unsupported', 'noDeviceInfo', 'notCanon', 'internal',
+  'noWifi', 'noAnswer', 'notWaiting', 'blocked', 'notApproved', 'refused', 'protocol'];
 
 function viewError() {
   const e = state.error;
   const known = ERROR_KINDS.includes(e.kind);
+  const wifi = overWifi();
+  const tips = wifi
+    ? [e.kind === 'blocked' && isMac() ? 'err.wifiTipMac' : null, 'err.wifiTip1', 'err.wifiTip2', 'err.wifiTip3', 'err.wifiTip4'].filter(Boolean)
+    : ['err.tip1', 'err.tip2', 'err.tip3', 'err.tip4'];
   return {
     announce: tr('announce.error'),
     body: [
@@ -506,13 +549,14 @@ function viewError() {
       title(tr(known ? `err.${e.kind}` : 'err.generic'), 'result-message'),
       h('div', { class: 'tips' },
         h('p', { class: 'tips-h', text: tr('err.tipsTitle') }),
-        h('ul', null, ['err.tip1', 'err.tip2', 'err.tip3', 'err.tip4'].map((key) => h('li', { text: tr(key) })))),
+        h('ul', null, tips.map((key) => h('li', { text: wholeWifi(tr(key)) })))),
       e.message ? h('details', { class: 'tech' },
         h('summary', { text: tr('err.detail') }),
         h('p', { class: 'raw' }, h('code', { text: e.message }))) : null,
     ],
     actions: [
-      ['read', tr('err.retry'), () => (selected() ? readCamera() : go(idleView())), 'primary'],
+      wifi ? ['wifi', tr('err.retry'), () => go('wifi'), 'primary']
+        : ['read', tr('err.retry'), () => (selected() ? readCamera() : go(idleView())), 'primary'],
       ['photo', tr('action.photo'), choosePhoto, 'quiet'],
       ['problem', tr('problem.open'), openProblem, 'quiet'],
     ],
@@ -520,7 +564,7 @@ function viewError() {
 }
 
 const VIEWS = {
-  waiting: viewWaiting, found: viewFound, reading: viewReading, result: viewResult,
+  waiting: viewWaiting, found: viewFound, wifi: viewWifi, reading: viewReading, result: viewResult,
   error: viewError, photoBusy: viewPhotoBusy, photo: viewPhoto,
 };
 
@@ -529,7 +573,7 @@ function renderPill() {
   const pill = $('pill');
   let tone = 'idle';
   let text = tr('pill.none');
-  if (state.view === 'reading') { tone = 'busy'; text = tr('pill.reading', { name: cameraName(selected()) }); }
+  if (state.view === 'reading') { tone = 'busy'; text = overWifi() ? tr('wifi.pill') : tr('pill.reading', { name: cameraName(selected()) }); }
   else if (state.listError) { tone = 'off'; text = tr('pill.unavailable'); }
   else if (state.cameras.length === 1) { tone = 'on'; text = tr('pill.one', { name: cameraName(state.cameras[0]) }); }
   else if (state.cameras.length > 1) { tone = 'on'; text = tr('pill.many', { n: state.cameras.length }); }
@@ -625,7 +669,7 @@ async function poll() {
   state.listError = listError;
   if (!cameras.some((c) => c.id === state.selectedId)) state.selectedId = cameras.length === 1 ? cameras[0].id : null;
   if (state.view === 'waiting' || state.view === 'found') setView(idleView());
-  render();
+  render(); // the pill, and the view's own buttons
   // Browser preview only: ?mock=…&auto=1 reads straight away, for screenshots.
   if (backend.preview && state.view === 'found' && params.has('auto')) readCamera();
 }
@@ -638,13 +682,20 @@ let readLock = false;
 // (finished, failed or timed out) is refused here and never reaches the backend.
 let cardRun = 0;
 
-async function readCamera() {
+function readCamera() {
   const camera = selected();
-  if (!camera || readLock || state.view === 'photoBusy') return;
+  return camera ? startRead('usb', () => backend.readCamera(camera.id)) : undefined;
+}
+// Over the camera's own Wi-Fi: the same reading, after the user's OK on the camera.
+const readWifi = () => startRead('wifi', () => backend.readWifiCamera());
+
+async function startRead(via, request) {
+  if (readLock || state.view === 'photoBusy') return;
   readLock = true;
+  state.via = via;
   go('reading', { focus: false });
   try {
-    await readOnce(camera);
+    await readOnce(request);
   } finally {
     readLock = false;
     lastList = ''; // the next poll redraws the connection whatever happened meanwhile
@@ -652,15 +703,16 @@ async function readCamera() {
   if (backend.preview && params.has('auto')) previewOpen();
 }
 
-async function readOnce(camera) {
+async function readOnce(request) {
   const started = Date.now();
   let res;
   try {
-    res = await backend.readCamera(camera.id);
+    res = await request();
   } catch (e) {
     res = { status: 'error', kind: 'internal', message: typeof e === 'string' ? e : (e && e.message) || '' };
   }
   const ok = res && res.status === 'ok' && res.reading;
+  if (!ok && res && res.kind === 'cancelled') { go('wifi'); return; }
   // Let the corners hunt for a moment even when the camera answers at once.
   const rest = 600 - (Date.now() - started);
   if (rest > 0) await new Promise((resolve) => { setTimeout(resolve, rest); });
@@ -686,7 +738,7 @@ async function readOnce(camera) {
     }
   }
   if (ok) {
-    state.reading = { ...res.reading, rawWords: res.reading.rawWords || [], log: res.reading.log || [] };
+    state.reading = { ...res.reading, via: state.via, rawWords: res.reading.rawWords || [], log: res.reading.log || [] };
     state.readAt = new Date();
     state.card = card;
     state.cardNote = typeof res.photoNote === 'string' ? res.photoNote : null;
@@ -833,7 +885,7 @@ function summary(includeSerial) {
       if (f.cycles) notes.push(tr(f.wearIsMech ? 'note.usedMech' : 'note.usedTotal'));
     }
     rows.push([tr('report.precision'), f.metaLabel]);
-    if (r.source) rows.push([tr('details.source'), tr('details.sourceUsb', { source: r.source })]);
+    if (r.source) rows.push([tr('details.source'), sourceText(r)]);
     rows.push([tr('report.readAt'), dateTime(state.readAt)]);
     log = r.log.map((e) => `${e.operation} ${e.code} -> ${e.response}`);
   } else {

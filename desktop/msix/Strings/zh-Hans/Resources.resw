@@ -13,6 +13,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppDescription" xml:space="preserve">
-    <value>通过 USB 读取佳能相机的快门次数。只读，从不联网。</value>
+    <value>通过 USB 或相机自带的 Wi-Fi 读取佳能相机的快门次数。只读，从不连接互联网。</value>
   </data>
 </root>

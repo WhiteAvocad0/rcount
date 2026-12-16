@@ -33,13 +33,13 @@
 
 /* Snow on a few things only: the frame, the read button, the coffee button. */
 .festive .frame::before, .festive .frame::after,
-.festive .button[data-action="read"]:not(:disabled)::before, .festive .coffee-button::before {
+.festive .button:is([data-action="read"], [data-action="connect"]):not(:disabled)::before, .festive .coffee-button::before {
   content: ""; position: absolute; pointer-events: none; background: 0 0 / 100% 100% no-repeat;
 }
 .festive .frame::before { top: -16px; right: 9%; width: 40%; max-width: 300px; height: 32px; background-image: url("festive/drift.svg"); }
 .festive .frame::after { top: -13px; left: 13%; width: 100px; height: 24px; background-image: url("festive/drift-small.svg"); }
-.festive .button[data-action="read"], .festive .coffee-button { position: relative; }
-.festive .button[data-action="read"]:not(:disabled)::before { left: 0; top: -13px; width: 100%; height: 22px; background-image: url("festive/cap-small.svg"); }
+.festive .button:is([data-action="read"], [data-action="connect"]), .festive .coffee-button { position: relative; }
+.festive .button:is([data-action="read"], [data-action="connect"]):not(:disabled)::before { left: 0; top: -13px; width: 100%; height: 22px; background-image: url("festive/cap-small.svg"); }
 .festive .coffee-button::before { left: 0; top: -13px; width: 100%; height: 22px; background-image: url("festive/cap-small.svg"); }
 
 /* The scene: the window between the header and its lower edge. */

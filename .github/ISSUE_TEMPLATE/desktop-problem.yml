@@ -36,7 +36,7 @@ body:
     attributes:
       label: RCount Desktop version
       description: It is on the first lines of the diagnostic report.
-      placeholder: 1.0.1
+      placeholder: 1.0.2
   - type: textarea
     id: report
     attributes:

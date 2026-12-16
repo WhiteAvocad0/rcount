@@ -29,6 +29,23 @@ pub enum TransportError {
     Os(String),
     #[error("not available on this platform")]
     Unsupported,
+    // Wi-Fi only (wifi/).
+    #[error("this computer is not on a Wi-Fi network that could be a camera's")]
+    NoWifi,
+    #[error("the device that runs this Wi-Fi did not answer")]
+    NoAnswer,
+    #[error("the device that runs this Wi-Fi is not waiting for a computer")]
+    NotWaiting,
+    #[error("the system did not let RCount use the local network")]
+    Blocked,
+    #[error("nobody pressed OK on the camera in time")]
+    NotApproved,
+    #[error("the camera refused this computer")]
+    Refused,
+    #[error("cancelled")]
+    Cancelled,
+    #[error("the camera sent something unexpected: {0}")]
+    Protocol(String),
 }
 
 /// A camera the OS reports as connected (before any session is opened).

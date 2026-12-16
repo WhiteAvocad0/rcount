@@ -1,4 +1,5 @@
-//! RCount Desktop: reads a Canon camera's shutter count over USB, read-only.
+//! RCount Desktop: reads a Canon camera's shutter count over USB or the
+//! camera's own Wi-Fi, read-only.
 //!
 //! # Command contract (for desktop/ui)
 //!
@@ -49,6 +50,21 @@
 //! can use the camera again. In every other case (`photo` null, not parseable,
 //! `status: "error"`) the session is already closed.
 //!
+//! ## `read_wifi_camera()` -> as `read_camera`
+//!
+//! The same reading from the camera whose own Wi-Fi network this computer has
+//! joined (wifi/). Call it only when the user presses Connect: it is the one
+//! command that uses the network, and only to reach that camera. It waits up to
+//! two minutes for the user to press OK on the camera. `read_photo_range` and
+//! `close_camera` then work as after `read_camera`. Extra error kinds: `noWifi`,
+//! `noAnswer`, `notWaiting`, `blocked`, `notApproved`, `refused`, `protocol`
+//! and `cancelled`.
+//!
+//! ## `cancel_wifi()` -> `null`
+//!
+//! Stops a `read_wifi_camera` that is still waiting for the camera; it then
+//! answers with kind `cancelled`. Does nothing once the camera has accepted.
+//!
 //! ## `read_photo_range({ offset, length })` -> `ArrayBuffer`
 //!
 //! Raw bytes of that photo (a binary IPC response, not a JSON array): wrap in
@@ -88,11 +104,13 @@ pub mod count;
 pub mod photo;
 pub mod ptp;
 pub mod transport;
+pub mod wifi;
 pub mod worker;
 
 use serde::Serialize;
 use std::sync::Arc;
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
+use wifi::Wifi;
 use worker::Worker;
 
 #[derive(Serialize)]
@@ -139,15 +157,39 @@ async fn list_cameras() -> Result<Vec<transport::Candidate>, String> {
 /// cards. The session stays open only when that photo can be parsed.
 #[tauri::command]
 async fn read_camera(worker: State<'_, Arc<Worker>>, id: String) -> Result<ReadResult, Failure> {
+    // The network is used by `read_wifi_camera` only.
+    if id == wifi::CAMERA_ID {
+        return Ok(ReadResult::Error(Failure::of(transport::TransportError::NoCamera)));
+    }
     let worker = worker.inner().clone();
-    // Failures are part of the result (`status: "error"`), never a rejection.
-    Ok(match tauri::async_runtime::spawn_blocking(move || worker.read_camera(id)).await {
+    Ok(read_result(tauri::async_runtime::spawn_blocking(move || worker.read_camera(id)).await))
+}
+
+/// The same reading over the camera's own Wi-Fi, after the user pressed Connect.
+#[tauri::command]
+async fn read_wifi_camera(app: AppHandle, worker: State<'_, Arc<Worker>>, wifi: State<'_, Arc<Wifi>>) -> Result<ReadResult, Failure> {
+    if let Err(e) = wifi.prepare(app.path().app_data_dir().ok().as_deref()) {
+        return Ok(ReadResult::Error(Failure::of(e)));
+    }
+    let worker = worker.inner().clone();
+    Ok(read_result(tauri::async_runtime::spawn_blocking(move || worker.read_camera(wifi::CAMERA_ID.into())).await))
+}
+
+/// Stops waiting for the camera to accept the Wi-Fi connection.
+#[tauri::command]
+fn cancel_wifi(wifi: State<'_, Arc<Wifi>>) {
+    wifi.cancel();
+}
+
+/// Failures are part of the result (`status: "error"`), never a rejection.
+fn read_result(outcome: Result<worker::Outcome, tauri::Error>) -> ReadResult {
+    match outcome {
         Err(e) => ReadResult::Error(Failure::internal(e)),
         Ok(worker::Outcome { reading: Err(e), .. }) => ReadResult::Error(Failure::of(e)),
         Ok(worker::Outcome { reading: Ok(reading), photo, photo_note }) => {
             ReadResult::Ok { reading: Box::new(reading), photo, photo_note }
         }
-    })
+    }
 }
 
 /// Raw bytes of the photo found by the last `read_camera`.
@@ -202,9 +244,13 @@ fn app_info() -> AppInfo {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let wifi = Arc::new(Wifi::default());
+    let network = wifi.clone();
+    let open = move |id: &str| if id == wifi::CAMERA_ID { network.open() } else { transport::open(id) };
     tauri::Builder::default()
-        .manage(Arc::new(Worker::spawn(transport::open, worker::IDLE_CLOSE)))
-        .invoke_handler(tauri::generate_handler![list_cameras, read_camera, read_photo_range, close_camera, open_link, app_info])
+        .manage(wifi)
+        .manage(Arc::new(Worker::spawn(open, worker::IDLE_CLOSE)))
+        .invoke_handler(tauri::generate_handler![list_cameras, read_camera, read_wifi_camera, cancel_wifi, read_photo_range, close_camera, open_link, app_info])
         .run(tauri::generate_context!())
         .expect("error while running RCount Desktop");
 }
@@ -223,6 +269,8 @@ mod tests {
         assert_eq!(nested.kind, "disconnected");
         assert_eq!(Failure::of(photo::PhotoError::NoPhotoOpen).kind, "noPhotoOpen");
         assert_eq!(Failure::of(count::ReadError::NotCanon).kind, "notCanon");
+        let wifi = Failure::of(count::ReadError::Transport(transport::TransportError::NotWaiting));
+        assert_eq!(wifi.kind, "notWaiting");
     }
 
     #[test]
