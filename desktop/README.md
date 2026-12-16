@@ -91,6 +91,7 @@ Until then, the CI workflow (`../.github/workflows/desktop.yml`) uses no secrets
 | `src-tauri/src/` | Rust: PTP decoding, the macOS (ImageCaptureCore) and Windows (WPD) transports, the six commands |
 | `src-tauri/tauri.conf.json`, `src-tauri/capabilities/` | Window, content security policy, permissions, bundle settings |
 | `ui/` | The interface: plain HTML, CSS and ES modules, no build step, self-hosted font |
+| `ui/festive.js`, `ui/festive.css` | The December look: on from 1 to 31 December by the computer's own date, off the rest of the year |
 | `scripts/copy-parser.mjs` | Copies `../parser` into `ui/parser` before a build |
 | `msix/`, `scripts/make-msix.ps1`, `scripts/msix-*.mjs` | Microsoft Store (MSIX) packaging: see [`msix/README.md`](msix/README.md) |
 

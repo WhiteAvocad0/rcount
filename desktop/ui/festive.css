@@ -1,0 +1,85 @@
+/* RCount Desktop in December: see festive.js, which sets the class "festive" on
+   <html> from 1 to 31 December. Every rule here needs that class, so the rest
+   of the year this file changes nothing. Dialogs keep their normal look. */
+
+/* The evening: the usual tokens, re-coloured for the window behind the dialogs. */
+.festive body { background: #0F241F; }
+.festive .bar, .festive main {
+  --bg: #0F241F;
+  --surface: #0A1916;
+  --ink: #FFF8EA;
+  --ink-2: #D3E0DA;
+  --ink-3: #B4C7BF;
+  --line: #46655B;
+  --muted: #2A4740;
+  --accent: #FF6B57;
+  --link: #FFC868;
+  --link-hover: #FFE2A8;
+  color: var(--ink);
+  color-scheme: dark;
+}
+.festive .bar, .festive .foot { position: relative; z-index: 2; }
+.festive main { position: relative; z-index: 1; }
+.festive .bar { background: #0A1916; --surface: #FFF8EA; }
+/* The red dot of the wordmark, hung as a bauble. */
+.festive .rec-dot { position: relative; width: .36em; height: .36em; margin-bottom: .34em; }
+.festive .rec-dot::before { content: ""; position: absolute; left: 50%; bottom: 92%; width: .12em; height: .2em; margin-left: -.06em; background: linear-gradient(#FFC868, #FFC868) 50% 100% / 100% .1em no-repeat, linear-gradient(#FFC868, #FFC868) 50% 0 / .04em 100% no-repeat; }
+
+.festive .frame { background: rgba(8, 20, 17, .86); }
+.festive .drop-veil { background: rgba(8, 20, 17, .95); }
+.festive .result-count { color: #FFC868; }
+.festive .ok { color: #8FD3B0; }
+.festive .foot { border-top: 0; color: #35504A; }
+
+/* Snow on a few things only: the frame, the read button, the coffee button. */
+.festive .frame::before, .festive .frame::after,
+.festive .button[data-action="read"]:not(:disabled)::before, .festive .coffee-button::before {
+  content: ""; position: absolute; pointer-events: none; background: 0 0 / 100% 100% no-repeat;
+}
+.festive .frame::before { top: -16px; right: 9%; width: 40%; max-width: 300px; height: 32px; background-image: url("festive/drift.svg"); }
+.festive .frame::after { top: -13px; left: 13%; width: 100px; height: 24px; background-image: url("festive/drift-small.svg"); }
+.festive .button[data-action="read"], .festive .coffee-button { position: relative; }
+.festive .button[data-action="read"]:not(:disabled)::before { left: 0; top: -13px; width: 100%; height: 22px; background-image: url("festive/cap-small.svg"); }
+.festive .coffee-button::before { left: 0; top: -13px; width: 100%; height: 22px; background-image: url("festive/cap-small.svg"); }
+
+/* The scene: the window between the header and its lower edge. */
+.fx { position: fixed; z-index: -1; top: var(--bar); right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; }
+.glows { position: absolute; }
+.lights { position: absolute; left: 0; right: 0; top: 0; height: 160px; }
+.wire { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: .25; transition: opacity 1.5s ease; }
+.wire path { fill: none; stroke: #7E9A8E; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lights i { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: currentColor; opacity: var(--dim); transform: scale(var(--blur)); transition: transform 1.5s cubic-bezier(.5, 0, .15, 1), opacity 1.5s ease, box-shadow 1.5s ease; }
+
+/* Trees stand in the margins beside the card: --mid is the middle of one. */
+.tree { --mid: calc((100vw - var(--card)) / 4); position: absolute; }
+.tree svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
+.t1 { left: calc(var(--mid) - 250px); bottom: 44px; width: 180px; height: 306px; }
+.t2 { left: calc(var(--mid) - 118px); bottom: 22px; width: 236px; height: 401px; }
+.t3 { left: calc(var(--mid) + 60px); bottom: 48px; width: 130px; height: 221px; }
+.t4 { right: calc(var(--mid) - 131px); bottom: 18px; width: 262px; height: 445px; }
+.t5 { right: calc(var(--mid) + 64px); bottom: 46px; width: 150px; height: 255px; }
+.t6 { right: calc(var(--mid) - 270px); bottom: 40px; width: 190px; height: 323px; }
+.spruce { fill: #17382F; filter: blur(7px); transition: filter 1.5s cubic-bezier(.5, 0, .15, 1); }
+.is-lit .spruce { fill: #1F4B3F; }
+.led { opacity: var(--dim); transform: scale(var(--blur)); transition: transform 1.5s cubic-bezier(.5, 0, .15, 1), opacity 1.5s ease; }
+.halo { opacity: 0; transition: opacity 1.5s ease; }
+
+/* A count is on show: everything pulls into focus, then the trees blink. */
+.has-count ~ .fx .wire { opacity: 1; }
+.has-count ~ .fx .lights i { opacity: 1; transform: scale(1); box-shadow: 0 0 16px currentColor; }
+.has-count ~ .fx .spruce { filter: blur(0); }
+.has-count ~ .fx .led { opacity: 1; transform: scale(1); }
+.has-count ~ .fx .halo { opacity: 1; }
+.has-count ~ .fx .blink-a { animation: fx-blink-a var(--speed) linear var(--start) infinite; }
+.has-count ~ .fx .blink-b { animation: fx-blink-b var(--speed) linear var(--start) infinite; }
+.has-count ~ .fx .blink-c { animation: fx-blink-c var(--speed) linear var(--start) infinite; }
+@keyframes fx-blink-a { 0%, 36%, 50%, 81%, 93%, 100% { opacity: 1; } 39%, 47%, 84%, 90% { opacity: .14; } }
+@keyframes fx-blink-b { 0%, 14%, 36%, 100% { opacity: 1; } 17%, 33% { opacity: .14; } }
+@keyframes fx-blink-c { 0%, 55%, 65%, 70%, 91%, 100% { opacity: 1; } 58%, 62%, 73%, 88% { opacity: .14; } }
+
+.flakes { position: absolute; top: 90px; right: 0; bottom: 40px; left: 0; overflow: hidden; }
+.flakes i { position: absolute; top: 0; border-radius: 50%; background: #FFF8EA; animation: fx-flake 16s linear infinite; }
+@keyframes fx-flake { from { transform: translate(0, -20px); } to { transform: translate(24px, 1200px); } }
+.ground { position: absolute; left: 0; right: 0; bottom: -1px; height: 66px; background: url("festive/ground.svg") 0 0 / 100% 100% no-repeat; }
+
+@media (prefers-reduced-motion: reduce) { .flakes { display: none; } }
