@@ -4,13 +4,13 @@ A free, open-source (MIT) app that reads a Canon camera's shutter count over USB
 
 **[Download for Mac](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-mac.dmg)** (macOS 11 or later, Apple silicon and Intel) · **[Download for Windows](https://github.com/WhiteAvocad0/rcount/releases/latest/download/RCount-Desktop-windows.exe)** (Windows 10 or 11, 64-bit) · [all releases](https://github.com/WhiteAvocad0/rcount/releases)
 
-Status: version 1.0.2, released for Mac and Windows; a Microsoft Store version is on its way. Builds are **unsigned** (see [Running an unsigned build](#running-an-unsigned-build)).
+Status: version 1.0.2, released for Mac and Windows, and in the [Microsoft Store](https://apps.microsoft.com/detail/9PNQ74QM2HQM). Microsoft signs the Store version, so it opens without a warning; the downloads above are **unsigned** (see [Running an unsigned build](#running-an-unsigned-build)).
 
 | Connect | Ready | Result |
 |---|---|---|
 | ![Waiting for a camera, with the four connection steps](../docs/screenshots/desktop-connect.png) | ![An EOS R5 connected and ready to read](../docs/screenshots/desktop-ready.png) | ![A total shutter count of 113,361 read from the newest photo, matching the camera's counter](../docs/screenshots/desktop-result.png) |
 
-Tested on an EOS R5 (firmware 2.2.1), on a Mac and on a Windows PC: over USB the camera reported 114,000 total and 96,000 mechanical, and the newest photo on the card gave the exact total, 113,361. Over Wi-Fi the same camera gave the same counters as over USB, and the exact total from its newest photo, on a Mac on 16 December 2026. Wi-Fi is not yet tested on Windows or on any other model.
+Tested on an EOS R5 (firmware 2.2.1), on a Mac and on a Windows PC: over USB the camera reported 114,000 total and 96,000 mechanical, and the newest photo on the card gave the exact total, 113,361. Over Wi-Fi the same camera gave the same counters as over USB, and the exact total from its newest photo, on a Mac on 16 December 2026. Wi-Fi was also tested on a Windows PC that day, but not yet on any other model.
 
 ## What it reads
 
@@ -73,14 +73,14 @@ If Image Capture or Photos opens when the camera is connected, close it: only on
 
 SmartScreen shows "Windows protected your PC". Choose **More info**, then **Run anyway**. The installer needs no administrator rights.
 
-## Code signing (not done; the owner's decision)
+## Code signing of the downloads (not done; the owner's decision)
 
 Signing removes the warnings above. It costs money, ties a legal identity to the builds, and puts secrets into the release process, so it is deliberately left undecided:
 
 - **macOS**: an Apple Developer Program membership, a *Developer ID Application* certificate, and notarization of each build (Tauri reads `APPLE_SIGNING_IDENTITY`, plus `APPLE_API_KEY`/`APPLE_API_ISSUER`/`APPLE_API_KEY_PATH` or `APPLE_ID`/`APPLE_PASSWORD`/`APPLE_TEAM_ID`). The hardened runtime is already on; the app is not sandboxed and needs no entitlements for ImageCaptureCore outside the App Store.
 - **Windows**: an OV or EV code-signing certificate, or a cloud signing service such as Azure Trusted Signing, configured under `bundle.windows` in `src-tauri/tauri.conf.json`. SmartScreen may still warn until a new certificate has built up reputation.
 
-- **Microsoft Store**: an MSIX package that Microsoft signs after certification, with no certificate of ours. The packaging is prepared and not yet submitted: see [`msix/README.md`](msix/README.md).
+- **Microsoft Store**: an MSIX package that Microsoft signs after certification, with no certificate of ours. Live since December 2026: see [`msix/README.md`](msix/README.md).
 
 Until then, the CI workflow (`../.github/workflows/desktop.yml`) uses no secrets. Its installers have names ending in `-unsigned`; the MSIX test package is signed only with a throwaway certificate made during the run.
 
